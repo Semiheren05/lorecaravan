@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{admin.heading}">Admin</h1>
+    <dl class="account-details">
+        <dt th:text="#{admin.stats.pending}">Pending game requests</dt>
+        <dd><a th:href="@{/admin/game-requests}" th:text="${stats.pendingRequests()}">0</a></dd>
+        <dt th:text="#{admin.stats.games}">Games</dt>
+        <dd th:text="${stats.games()}">0</dd>
+        <dt th:text="#{admin.stats.published}">Published games</dt>
+        <dd th:text="${stats.publishedGames()}">0</dd>
+    </dl>
+    <ul>
+        <li><a th:href="@{/admin/games}" th:text="#{admin.games.link}">Manage games</a></li>
+        <li><a th:href="@{/admin/games/new}" th:text="#{admin.games.new}">New game</a></li>
+        <li><a th:href="@{/admin/game-requests}" th:text="#{admin.requests.link}">Game requests</a></li>
+    </ul>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

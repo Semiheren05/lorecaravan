@@ -47,3 +47,16 @@ Environment variables (see `.env.example`):
 | `MAIL_FROM` | Sender address (default `no-reply@lorecaravan.semiheren.com`). |
 
 In dev run `docker compose up -d` and read the verification mails at http://localhost:8025.
+
+## Game catalog, media and administration
+
+The `catalog` module holds games (`/games`, `/games/{slug}` with Overview / Builds / Wiki / Discussion / Similar tabs), patches, following, "request a missing game" and the admin area (`/admin`, ROLE_ADMIN only). Tab links are plain links that also work without JavaScript; HTMX swaps only `#tab-content`.
+
+Uploaded images (game covers) go through `shared.media`: PNG/JPEG/WebP only (type detected from magic bytes), at most 2 MB, stored under random UUID keys and served publicly and immutably at `/media/{key}`.
+
+| Variable | Purpose |
+| --- | --- |
+| `MEDIA_DIR` | Directory for uploaded media. Dev default `./data/media` (git-ignored). Prod has no default; `compose.yaml` mounts the named volume `media-data` at `/data/media`. Back this directory up together with the database. |
+| `ADMIN_EMAILS` | Comma-separated e-mail addresses. At startup and whenever an e-mail gets verified, verified accounts with these addresses receive the ADMIN role. Removing an address from the list does **not** revoke the role (deliberate; remove it from `user_roles` by hand). A new role shows up when the 15-minute access token is next refreshed. |
+
+In the dev profile Flyway also loads `db/dev` (sample games, including the MMORPG Black Desert with three sample patches). Tests run without a profile, so they never see it.

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${game.name() + ' - ' + #messages.msg('game.tab.' + tab)})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <p class="form-error" th:if="${game.draft()}" th:text="#{game.draft.notice}">Draft</p>
+    <section class="game-header">
+        <div class="game-cover">
+            <img th:if="${game.coverUrl() != null}" th:src="@{${game.coverUrl()}}" th:alt="#{game.cover.alt(${game.name()})}">
+            <div th:if="${game.coverUrl() == null}" class="cover-placeholder" aria-hidden="true"></div>
+        </div>
+        <div class="game-info">
+            <h1 th:text="${game.name()}">Game</h1>
+            <p class="game-summary" th:if="${game.summary() != null}" th:text="${game.summary()}">Summary</p>
+            <p class="current-patch" th:if="${game.mmorpg() and game.currentPatch() != null}"
+               th:text="#{game.patch.current(${game.currentPatch().version()}, ${#temporals.format(game.currentPatch().releasedAt(), 'yyyy-MM-dd')})}">Current patch</p>
+            <dl class="game-facts">
+                <dt th:text="#{game.genres}">Genres</dt>
+                <dd>
+                    <span th:each="g, it : ${game.genres()}"><a th:href="@{/games(genre=${g.slug()})}" th:text="${g.name()}">Genre</a><span th:unless="${it.last}">, </span></span>
+                    <span th:if="${game.genres().isEmpty()}">-</span>
+                </dd>
+                <dt th:text="#{game.platforms}">Platforms</dt>
+                <dd>
+                    <span th:each="p, it : ${game.platforms()}"><a th:href="@{/games(platform=${p.slug()})}" th:text="${p.name()}">Platform</a><span th:unless="${it.last}">, </span></span>
+                    <span th:if="${game.platforms().isEmpty()}">-</span>
+                </dd>
+                <dt th:text="#{game.release}">Release date</dt>
+                <dd th:text="${game.releaseDate() != null} ? ${#temporals.format(game.releaseDate(), 'yyyy-MM-dd')} : '-'">date</dd>
+                <dt th:text="#{game.developer}">Developer</dt>
+                <dd th:text="${game.developerName()}">Dev</dd>
+                <dt th:if="${game.publisherName() != null}" th:text="#{game.publisher}">Publisher</dt>
+                <dd th:if="${game.publisherName() != null}" th:text="${game.publisherName()}">Pub</dd>
+                <dt th:if="${!game.tags().isEmpty()}" th:text="#{game.tags}">Tags</dt>
+                <dd th:if="${!game.tags().isEmpty()}">
+                    <ul class="tag-list"><li th:each="t : ${game.tags()}" th:text="${t.name()}">tag</li></ul>
+                </dd>
+            </dl>
+            <th:block th:with="follow=${game.follow()}">
+                <div th:replace="~{catalog/follow-box :: followBox}"></div>
+            </th:block>
+        </div>
+    </section>
+
+    <div id="tab-content">
+        <!-- Also returned alone for HTMX tab requests (target: #tab-content, innerHTML). -->
+        <th:block th:fragment="tabContent">
+            <title th:if="${htmxFragment}"
+                   th:text="${game.name() + ' - ' + #messages.msg('game.tab.' + tab) + ' | ' + #messages.msg('site.name')}">Title</title>
+            <nav class="tabs" th:attr="aria-label=#{game.tabs.label}">
+                <th:block th:each="t : ${tabs}" th:if="${t.name() != 'BUILDS' or game.mmorpg()}">
+                    <a th:if="${t.key() == tab}" class="tab tab-active" aria-current="page"
+                       th:href="@{${'/games/' + game.slug() + t.path()}}"
+                       th:text="${#messages.msg('game.tab.' + t.key())}">Tab</a>
+                    <a th:unless="${t.key() == tab}" class="tab"
+                       th:href="@{${'/games/' + game.slug() + t.path()}}"
+                       th:attr="hx-get=@{${'/games/' + game.slug() + t.path()}}"
+                       hx-target="#tab-content" hx-push-url="true"
+                       th:text="${#messages.msg('game.tab.' + t.key())}">Tab</a>
+                </th:block>
+            </nav>
+            <section class="tab-panel" th:switch="${tab}">
+                <div th:case="'overview'">
+                    <p th:each="paragraph : ${game.paragraphs()}" class="game-paragraph" th:text="${paragraph}">Text</p>
+                    <p th:if="${game.paragraphs().isEmpty()}" th:text="#{game.overview.empty}">No description yet.</p>
+                </div>
+                <div th:case="*">
+                    <h2 th:text="${#messages.msg('game.tab.' + tab)}">Tab</h2>
+                    <p th:text="#{game.tab.soon}">Coming soon.</p>
+                </div>
+            </section>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

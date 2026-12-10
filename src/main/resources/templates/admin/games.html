@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin.games})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{admin.games.heading}">Games</h1>
+    <form class="filter-form" th:action="@{/admin/games}" method="get">
+        <div class="form-field">
+            <label for="q" th:text="#{admin.games.search}">Search by name</label>
+            <input id="q" name="q" type="text" th:value="${q}" maxlength="100">
+        </div>
+        <button type="submit" class="button" th:text="#{admin.games.search.submit}">Search</button>
+    </form>
+    <p><a class="button" th:href="@{/admin/games/new}" th:text="#{admin.games.new}">New game</a></p>
+    <p th:if="${games.items().isEmpty()}" th:text="#{games.empty}">No games found.</p>
+    <table class="data-table" th:unless="${games.items().isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{admin.games.name}">Name</th>
+            <th scope="col" th:text="#{admin.games.status}">Status</th>
+            <th scope="col" th:text="#{game.release}">Release date</th>
+            <th scope="col" th:text="#{admin.games.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="g : ${games.items()}">
+            <td th:text="${g.name()}">Game</td>
+            <td th:text="${#messages.msg('admin.status.' + g.status().name())}">Draft</td>
+            <td th:text="${g.releaseDate() != null} ? ${#temporals.format(g.releaseDate(), 'yyyy-MM-dd')} : '-'">date</td>
+            <td>
+                <a th:href="@{/admin/games/{id}/edit(id=${g.id()})}" th:text="#{admin.games.edit}">Edit</a>
+                <a th:href="@{/admin/games/{id}/patches(id=${g.id()})}" th:text="#{admin.patches.link}">Patches</a>
+                <a th:href="@{/games/{slug}(slug=${g.slug()})}" th:text="#{admin.games.view}">View</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <nav class="pagination" th:if="${games.totalPages() > 1}" th:attr="aria-label=#{games.pagination}">
+        <a th:if="${games.hasPrevious()}" rel="prev" th:href="@{/admin/games(q=${q},page=${games.page() - 1})}" th:text="#{games.page.prev}">Previous</a>
+        <span th:text="#{games.page.of(${games.page() + 1}, ${games.totalPages()})}">Page 1 of 2</span>
+        <a th:if="${games.hasNext()}" rel="next" th:href="@{/admin/games(q=${q},page=${games.page() + 1})}" th:text="#{games.page.next}">Next</a>
+    </nav>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

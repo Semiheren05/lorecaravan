@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin.patches})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{admin.patches.heading(${game.name()})}">Patches</h1>
+    <p th:if="${patches.isEmpty()}" th:text="#{admin.patches.empty}">No patches yet.</p>
+    <table class="data-table" th:unless="${patches.isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{admin.patches.version}">Version</th>
+            <th scope="col" th:text="#{admin.patches.title}">Title</th>
+            <th scope="col" th:text="#{admin.patches.released}">Released</th>
+            <th scope="col" th:text="#{admin.games.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${patches}">
+            <td th:text="${p.version()}">1</td>
+            <td th:text="${p.title()}">Title</td>
+            <td th:text="${#temporals.format(p.releasedAt(), 'yyyy-MM-dd')}">date</td>
+            <td>
+                <form class="inline-form" method="post"
+                      th:action="@{/admin/games/{id}/patches/{patchId}/delete(id=${game.id()},patchId=${p.id()})}">
+                    <button type="submit" class="button button-link" th:text="#{admin.patches.delete}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 th:text="#{admin.patches.add}">Add a patch</h2>
+    <form class="form-card" method="post" novalidate th:action="@{/admin/games/{id}/patches(id=${game.id()})}">
+        <div class="form-field">
+            <label for="version" th:text="#{admin.patches.version}">Version</label>
+            <input id="version" name="version" type="text" th:value="${form.version}" maxlength="40" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.version')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="title" th:text="#{admin.patches.title}">Title</label>
+            <input id="title" name="title" type="text" th:value="${form.title}" maxlength="200">
+            <th:block th:replace="~{fragments/forms :: errors('form.title')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="releasedAt" th:text="#{admin.patches.released}">Released</label>
+            <input id="releasedAt" name="releasedAt" type="date" th:value="${form.releasedAt}" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.releasedAt')}"></th:block>
+        </div>
+        <button type="submit" class="button" th:text="#{admin.patches.add.submit}">Add patch</button>
+    </form>
+    <p><a th:href="@{/admin/games/{id}/edit(id=${game.id()})}" th:text="#{admin.patches.back}">Back to the game</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

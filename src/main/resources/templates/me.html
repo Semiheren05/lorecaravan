@@ -14,6 +14,13 @@
         <dd th:text="${#temporals.format(account.createdAt(), 'yyyy-MM-dd', 'UTC')}">date</dd>
     </dl>
     <p><a th:href="@{'/u/' + ${account.username()}}" th:text="#{me.publicprofile}">Public profile</a></p>
+    <section aria-labelledby="followed-heading">
+        <h2 id="followed-heading" th:text="#{me.followed.heading}">Followed games</h2>
+        <div id="followed-games" hx-get="/me/followed-games" hx-trigger="load" hx-swap="innerHTML">
+            <noscript><a th:href="@{/me/followed-games}" th:text="#{me.followed.link}">Followed games</a></noscript>
+        </div>
+    </section>
+    <p><a th:href="@{/games/requests/mine}" th:text="#{me.requests.link}">My game requests</a></p>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>

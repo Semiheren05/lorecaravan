@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.games})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{games.heading}">Games</h1>
+    <form class="filter-form" th:action="@{/games}" method="get">
+        <div class="form-field">
+            <label for="genre" th:text="#{games.filter.genre}">Genre</label>
+            <select id="genre" name="genre">
+                <option value="" th:text="#{games.filter.any}">Any</option>
+                <option th:each="g : ${list.genres()}" th:value="${g.slug()}" th:text="${g.name()}"
+                        th:selected="${g.slug() == list.genre()}">Genre</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="platform" th:text="#{games.filter.platform}">Platform</label>
+            <select id="platform" name="platform">
+                <option value="" th:text="#{games.filter.any}">Any</option>
+                <option th:each="p : ${list.platforms()}" th:value="${p.slug()}" th:text="${p.name()}"
+                        th:selected="${p.slug() == list.platform()}">Platform</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label for="sort" th:text="#{games.filter.sort}">Sort by</label>
+            <select id="sort" name="sort">
+                <option value="name" th:selected="${list.sort() == 'name'}" th:text="#{games.sort.name}">Name</option>
+                <option value="newest" th:selected="${list.sort() == 'newest'}" th:text="#{games.sort.newest}">Newest</option>
+            </select>
+        </div>
+        <div class="form-field">
+            <label>
+                <input type="checkbox" name="mmorpg" value="true" th:checked="${list.mmorpg()}">
+                <span th:text="#{games.filter.mmorpg}">MMORPGs only</span>
+            </label>
+        </div>
+        <button type="submit" class="button" th:text="#{games.filter.apply}">Apply</button>
+    </form>
+
+    <p th:if="${list.games().items().isEmpty()}" th:text="#{games.empty}">No games found.</p>
+    <div class="game-grid" th:unless="${list.games().items().isEmpty()}">
+        <th:block th:each="game : ${list.games().items()}">
+            <th:block th:replace="~{catalog/game-card :: card(${game})}"></th:block>
+        </th:block>
+    </div>
+
+    <nav class="pagination" th:if="${list.games().totalPages() > 1}" th:attr="aria-label=#{games.pagination}">
+        <a th:if="${list.games().hasPrevious()}" rel="prev"
+           th:href="${list.pageUrl(list.games().page() - 1)}"
+           th:text="#{games.page.prev}">Previous</a>
+        <span th:text="#{games.page.of(${list.games().page() + 1}, ${list.games().totalPages()})}">Page 1 of 2</span>
+        <a th:if="${list.games().hasNext()}" rel="next"
+           th:href="${list.pageUrl(list.games().page() + 1)}"
+           th:text="#{games.page.next}">Next</a>
+    </nav>
+
+    <p><a th:href="@{/games/request}" th:text="#{games.request.link}">Cannot find a game? Request it.</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

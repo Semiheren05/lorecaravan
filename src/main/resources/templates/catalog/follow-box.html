@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Expects the model/variable "follow" (FollowStateResponse). Replaced in place by HTMX. -->
+<div id="follow-box" class="follow-box" th:fragment="followBox">
+    <span class="follower-count" aria-live="polite" th:text="#{game.followers(${follow.followerCount()})}">Followers: 0</span>
+    <form th:if="${currentUser != null}" method="post"
+          th:action="@{${'/games/' + follow.slug() + (follow.following() ? '/unfollow' : '/follow')}}"
+          th:attr="hx-post=@{${'/games/' + follow.slug() + (follow.following() ? '/unfollow' : '/follow')}}"
+          hx-target="#follow-box" hx-swap="outerHTML">
+        <button type="submit" class="button" th:classappend="${follow.following()} ? 'button-secondary'"
+                th:text="${follow.following()} ? #{game.unfollow} : #{game.follow}">Follow</button>
+    </form>
+    <a th:if="${currentUser == null}" class="button" th:href="@{/login(next=${'/games/' + follow.slug()})}"
+       th:text="#{game.follow}">Follow</a>
+</div>
+</body>
+</html>

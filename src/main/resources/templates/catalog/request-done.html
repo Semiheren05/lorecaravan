@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.request})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{request.done.heading}">Thank you</h1>
+    <p th:text="#{request.done.text}">We will review your request.</p>
+    <p><a th:href="@{/games/requests/mine}" th:text="#{me.requests.link}">My game requests</a></p>
+    <p><a th:href="@{/games}" th:text="#{home.browse}">Browse games</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

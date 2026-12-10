@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin.requests})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{admin.requests.heading}">Game requests</h1>
+    <p class="form-error" role="alert" th:if="${rejectError}" th:text="#{validation.reviewnote.size}">Too long.</p>
+    <p th:if="${requests.isEmpty()}" th:text="#{admin.requests.empty}">No pending requests.</p>
+    <article class="request-card" th:each="r : ${requests}">
+        <h2 th:text="${r.name()}">Game</h2>
+        <p th:text="#{admin.request.by(${r.requester() != null ? r.requester() : '-'})}">By</p>
+        <p th:text="${#temporals.format(r.createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">date</p>
+        <ul th:if="${!r.links().isEmpty()}">
+            <li th:each="link : ${r.links()}"><a th:href="${link}" rel="noopener noreferrer nofollow" th:text="${link}">link</a></li>
+        </ul>
+        <p th:if="${r.note() != null}" th:text="${r.note()}">Note</p>
+        <p><a class="button" th:href="@{/admin/games/new(requestId=${r.id()})}" th:text="#{admin.requests.approve}">Approve</a></p>
+        <form method="post" th:action="@{/admin/game-requests/{id}/reject(id=${r.id()})}">
+            <div class="form-field">
+                <label th:for="${'note-' + r.id()}" th:text="#{admin.requests.note}">Review note</label>
+                <input th:id="${'note-' + r.id()}" name="reviewNote" type="text" maxlength="500">
+            </div>
+            <button type="submit" class="button button-secondary" th:text="#{admin.requests.reject}">Reject</button>
+        </form>
+    </article>
+    <p><a th:href="@{/admin}" th:text="#{admin.back}">Back to admin</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<article class="game-card" th:fragment="card(game)">
+    <a class="game-card-link" th:href="@{/games/{slug}(slug=${game.slug()})}">
+        <img th:if="${game.coverUrl() != null}" class="game-card-cover" th:src="@{${game.coverUrl()}}" alt="" loading="lazy">
+        <span th:if="${game.coverUrl() == null}" class="game-card-cover cover-placeholder" aria-hidden="true"></span>
+        <h2 class="game-card-title" th:text="${game.name()}">Game</h2>
+    </a>
+    <p class="game-card-genres" th:text="${#strings.listJoin(game.genres(), ', ')}">Genres</p>
+</article>
+</body>
+</html>

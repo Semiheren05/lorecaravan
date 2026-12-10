@@ -10,6 +10,7 @@ import jakarta.persistence.Table;
 public class Role {
 
     public static final String USER = "USER";
+    public static final String ADMIN = "ADMIN";
 
     @Id
     private Short id;

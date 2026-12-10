@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -15,6 +16,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.XorCsrfTokenRequestAttributeHandler;
 
+import com.semiheren.lorecaravan.account.internal.service.AdminProperties;
 import com.semiheren.lorecaravan.account.internal.service.AuthService;
 
 /**
@@ -22,7 +24,7 @@ import com.semiheren.lorecaravan.account.internal.service.AuthService;
  */
 @Configuration(proxyBeanMethods = false)
 @EnableMethodSecurity
-@EnableConfigurationProperties(LoreSecurityProperties.class)
+@EnableConfigurationProperties({LoreSecurityProperties.class, AdminProperties.class})
 public class SecurityConfig {
 
     private static final String[] PUBLIC_PATHS = {
@@ -30,6 +32,11 @@ public class SecurityConfig {
             "/actuator/health/**", "/actuator/info",
             "/register", "/login", "/verify-email", "/resend-verification",
             "/forgot-password", "/reset-password", "/u/**", "/logout"
+    };
+
+    private static final String[] CATALOG_PUBLIC_GET_PATHS = {
+            "/games", "/games/*", "/games/*/builds", "/games/*/wiki", "/games/*/discussion", "/games/*/similar",
+            "/media/*"
     };
 
     static final String CSP = "default-src 'self'; img-src 'self' data:; object-src 'none'; "
@@ -58,6 +65,11 @@ public class SecurityConfig {
                         SecurityContextHolderFilter.class)
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(PUBLIC_PATHS).permitAll();
+                    auth.requestMatchers("/admin/**").hasRole("ADMIN");
+                    // catalog: member-only pages first, then the public read-only pages
+                    auth.requestMatchers("/games/request", "/games/request/**", "/games/requests/**",
+                            "/games/*/follow", "/games/*/unfollow").authenticated();
+                    auth.requestMatchers(HttpMethod.GET, CATALOG_PUBLIC_GET_PATHS).permitAll();
                     if (swaggerEnabled) {
                         auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll();
                     }

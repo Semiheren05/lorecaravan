@@ -1,5 +1,8 @@
 package com.semiheren.lorecaravan.account.internal.service;
 
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -28,5 +31,16 @@ public class DefaultAccountApi implements AccountApi {
         return userRepository.findWithRolesById(userId)
                 .filter(user -> user.getStatus() == AccountStatus.ACTIVE)
                 .map(mapper::toCurrentUser);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<Long, String> usernamesByIds(Collection<Long> userIds) {
+        Map<Long, String> names = new HashMap<>();
+        if (userIds == null || userIds.isEmpty()) {
+            return names;
+        }
+        userRepository.findAllById(userIds).forEach(user -> names.put(user.getId(), user.getUsername()));
+        return names;
     }
 }

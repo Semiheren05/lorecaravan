@@ -3,6 +3,7 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta th:if="${metaDescription != null}" name="description" th:content="${metaDescription}">
     <meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
     <meta th:if="${_csrf != null}" name="_csrf" th:content="${_csrf.token}">
     <meta th:if="${_csrf != null}" name="_csrf_header" th:content="${_csrf.headerName}">
@@ -19,11 +20,13 @@
         <p class="tagline" th:text="#{site.tagline}">Tagline</p>
         <nav th:attr="aria-label=#{nav.label}" class="main-nav">
             <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+            <a th:href="@{/games}" th:text="#{nav.games}">Games</a>
             <span class="nav-account" th:if="${currentUser == null}">
                 <a th:href="@{/login}" th:text="#{nav.login}">Log in</a>
                 <a th:href="@{/register}" th:text="#{nav.signup}">Sign up</a>
             </span>
             <span class="nav-account" th:if="${currentUser != null}">
+                <a th:if="${currentUser.hasRole('ADMIN')}" th:href="@{/admin}" th:text="#{nav.admin}">Admin</a>
                 <a th:href="@{/me}" th:text="${currentUser.username()}">user</a>
                 <form th:action="@{/logout}" method="post" class="inline-form">
                     <button type="submit" class="button button-link" th:text="#{nav.logout}">Log out</button>

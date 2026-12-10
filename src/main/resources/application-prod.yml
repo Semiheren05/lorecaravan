@@ -36,3 +36,6 @@ lorecaravan:
     # No defaults on purpose: the application refuses to start without them.
     jwt-secret: ${JWT_SECRET}
     cookie-secure: true
+  media:
+    # No default on purpose: uploads must go to a mounted volume.
+    dir: ${MEDIA_DIR}

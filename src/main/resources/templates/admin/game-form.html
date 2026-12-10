@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin.game})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="${game == null} ? #{admin.game.new} : ${game.name()}">Game</h1>
+    <p class="form-success" role="status" th:if="${saved}" th:text="#{admin.saved}">Saved.</p>
+    <p class="form-error" role="alert" th:if="${requestNotPending}" th:text="#{admin.request.notpending}">Request is no longer pending.</p>
+
+    <section th:if="${requestInfo != null}" class="request-info">
+        <h2 th:text="#{admin.request.info}">Request</h2>
+        <p th:text="#{admin.request.by(${requestInfo.requester() != null ? requestInfo.requester() : '-'})}">By</p>
+        <ul th:if="${!requestInfo.links().isEmpty()}">
+            <li th:each="link : ${requestInfo.links()}"><a th:href="${link}" rel="noopener noreferrer nofollow" th:text="${link}">link</a></li>
+        </ul>
+        <p th:if="${requestInfo.note() != null}" th:text="${requestInfo.note()}">Note</p>
+    </section>
+
+    <form class="form-card form-wide" method="post" novalidate
+          th:action="${game == null} ? @{/admin/games} : @{/admin/games/{id}(id=${game.id()})}">
+        <input type="hidden" name="requestId" th:if="${requestId != null}" th:value="${requestId}">
+        <div class="form-field">
+            <label for="name" th:text="#{admin.game.name}">Name</label>
+            <input id="name" name="name" type="text" th:value="${form.name}" maxlength="200" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.name')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="slug" th:text="#{admin.game.slug}">Slug</label>
+            <input id="slug" name="slug" type="text" th:value="${form.slug}" maxlength="120">
+            <p class="field-hint" th:text="#{admin.game.slug.hint}">Leave empty to generate from the name.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.slug')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="summary" th:text="#{admin.game.summary}">Summary</label>
+            <textarea id="summary" name="summary" rows="3" maxlength="500" th:text="${form.summary}"></textarea>
+            <th:block th:replace="~{fragments/forms :: errors('form.summary')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="description" th:text="#{admin.game.description}">Description</label>
+            <textarea id="description" name="description" rows="10" th:text="${form.description}"></textarea>
+            <p class="field-hint" th:text="#{admin.game.description.hint}">Plain text; blank lines start a new paragraph.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.description')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="developerName" th:text="#{admin.game.developer}">Developer</label>
+            <input id="developerName" name="developerName" type="text" th:value="${form.developerName}" maxlength="200" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.developerName')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="publisherName" th:text="#{admin.game.publisher}">Publisher</label>
+            <input id="publisherName" name="publisherName" type="text" th:value="${form.publisherName}" maxlength="200">
+            <th:block th:replace="~{fragments/forms :: errors('form.publisherName')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="releaseDate" th:text="#{game.release}">Release date</label>
+            <input id="releaseDate" name="releaseDate" type="date" th:value="${form.releaseDate}">
+            <th:block th:replace="~{fragments/forms :: errors('form.releaseDate')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label>
+                <input type="checkbox" name="mmorpg" value="true" th:checked="${form.mmorpg == true}">
+                <span th:text="#{admin.game.mmorpg}">MMORPG</span>
+            </label>
+        </div>
+        <fieldset class="form-field">
+            <legend th:text="#{game.genres}">Genres</legend>
+            <label class="check-option" th:each="g : ${genres}">
+                <input type="checkbox" name="genreIds" th:value="${g.id()}"
+                       th:checked="${form.genreIds != null and form.genreIds.contains(g.id())}">
+                <span th:text="${g.name()}">Genre</span>
+            </label>
+            <th:block th:replace="~{fragments/forms :: errors('form.genreIds*')}"></th:block>
+        </fieldset>
+        <fieldset class="form-field">
+            <legend th:text="#{game.platforms}">Platforms</legend>
+            <label class="check-option" th:each="p : ${platforms}">
+                <input type="checkbox" name="platformIds" th:value="${p.id()}"
+                       th:checked="${form.platformIds != null and form.platformIds.contains(p.id())}">
+                <span th:text="${p.name()}">Platform</span>
+            </label>
+            <th:block th:replace="~{fragments/forms :: errors('form.platformIds*')}"></th:block>
+        </fieldset>
+        <div class="form-field">
+            <label for="tags" th:text="#{game.tags}">Tags</label>
+            <input id="tags" name="tags" type="text" th:value="${form.tags}" maxlength="500">
+            <p class="field-hint" th:text="#{admin.game.tags.hint}">Comma-separated. New tags are created.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.tags')}"></th:block>
+        </div>
+        <button type="submit" class="button" th:text="#{admin.save}">Save</button>
+    </form>
+
+    <th:block th:if="${game != null}">
+        <section class="admin-section">
+            <h2 th:text="#{admin.cover.heading}">Cover</h2>
+            <p class="form-error" role="alert" th:if="${coverError != null}" th:text="${#messages.msg(coverError)}">Error</p>
+            <img class="admin-cover" th:if="${game.coverUrl() != null}" th:src="@{${game.coverUrl()}}" th:alt="#{game.cover.alt(${game.name()})}">
+            <form th:action="@{/admin/games/{id}/cover(id=${game.id()})}" method="post" enctype="multipart/form-data">
+                <div class="form-field">
+                    <label for="file" th:text="#{admin.cover.file}">Image</label>
+                    <input id="file" name="file" type="file" accept="image/png,image/jpeg,image/webp" required>
+                    <p class="field-hint" th:text="#{admin.cover.hint}">PNG, JPEG or WebP, up to 2 MB.</p>
+                </div>
+                <button type="submit" class="button" th:text="#{admin.cover.upload}">Upload</button>
+            </form>
+        </section>
+        <section class="admin-section">
+            <h2 th:text="#{admin.status.heading}">Status</h2>
+            <p th:text="${#messages.msg('admin.status.' + game.status().name())}">Draft</p>
+            <form class="inline-form" method="post" th:if="${game.status().name() == 'DRAFT'}"
+                  th:action="@{/admin/games/{id}/publish(id=${game.id()})}">
+                <button type="submit" class="button" th:text="#{admin.publish}">Publish</button>
+            </form>
+            <form class="inline-form" method="post" th:if="${game.status().name() == 'PUBLISHED'}"
+                  th:action="@{/admin/games/{id}/unpublish(id=${game.id()})}">
+                <button type="submit" class="button" th:text="#{admin.unpublish}">Move to drafts</button>
+            </form>
+        </section>
+        <p>
+            <a th:href="@{/admin/games/{id}/patches(id=${game.id()})}" th:text="#{admin.patches.link}">Patches</a>
+            <a th:href="@{/games/{slug}(slug=${game.slug()})}" th:text="#{admin.games.view}">View</a>
+            <a th:href="@{/admin/games}" th:text="#{admin.games.back}">Back to games</a>
+        </p>
+    </th:block>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

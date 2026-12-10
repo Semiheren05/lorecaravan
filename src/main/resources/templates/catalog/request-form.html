@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.request})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{request.heading}">Request a game</h1>
+    <p th:text="#{request.intro}">Intro</p>
+    <p class="form-error" role="alert" th:if="${duplicateSlug != null}">
+        <span th:text="#{request.duplicate(${duplicateName})}">Already exists.</span>
+        <a th:href="@{/games/{slug}(slug=${duplicateSlug})}" th:text="#{request.duplicate.link}">Open the game page</a>
+    </p>
+    <p class="form-error" role="alert" th:if="${limitReached != null}"
+       th:text="#{request.limit}">Limit reached.</p>
+    <form class="form-card" th:action="@{/games/request}" method="post" novalidate>
+        <div class="form-field">
+            <label for="name" th:text="#{request.name}">Game name</label>
+            <input id="name" name="name" type="text" th:value="${form.name()}" maxlength="200" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.name')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="links" th:text="#{request.links}">Links</label>
+            <textarea id="links" name="links" rows="4" th:text="${form.links()}"></textarea>
+            <p class="field-hint" th:text="#{request.links.hint}">One URL per line.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.links')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="note" th:text="#{request.note}">Note</label>
+            <textarea id="note" name="note" rows="4" maxlength="1000" th:text="${form.note()}"></textarea>
+            <th:block th:replace="~{fragments/forms :: errors('form.note')}"></th:block>
+        </div>
+        <button type="submit" class="button" th:text="#{request.submit}">Send request</button>
+    </form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

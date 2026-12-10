@@ -20,6 +20,7 @@ import com.semiheren.lorecaravan.account.internal.entity.AccountStatus;
 import com.semiheren.lorecaravan.account.internal.entity.Role;
 import com.semiheren.lorecaravan.account.internal.entity.TokenPurpose;
 import com.semiheren.lorecaravan.account.internal.entity.User;
+import com.semiheren.lorecaravan.account.internal.event.EmailVerified;
 import com.semiheren.lorecaravan.account.internal.event.RegistrationAttemptedWithExistingEmail;
 import com.semiheren.lorecaravan.account.internal.event.UserRegistered;
 import com.semiheren.lorecaravan.account.internal.event.VerificationResent;
@@ -112,12 +113,12 @@ public class RegistrationService {
     @Transactional
     public boolean verifyEmail(String rawToken) {
         return tokenService.consume(rawToken, TokenPurpose.EMAIL_VERIFICATION)
-                .flatMap(userRepository::findById)
-                .map(user -> {
+                .map(userId -> userRepository.findById(userId).map(user -> {
                     user.markEmailVerified();
-                    log.info("E-mail verified: userId={}", user.getId());
+                    events.publishEvent(new EmailVerified(userId));
+                    log.info("E-mail verified: userId={}", userId);
                     return true;
-                })
+                }).orElse(false))
                 .orElse(false);
     }
 
