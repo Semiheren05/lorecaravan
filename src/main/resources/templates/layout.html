@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | ' + #{site.name}">Lorecaravan</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+</head>
+<body>
+<header th:fragment="header" class="site-header">
+    <a class="skip-link" href="#main" th:text="#{site.skip}">Skip</a>
+    <div class="container">
+        <a class="brand" th:href="@{/}" th:text="#{site.name}">Lorecaravan</a>
+        <p class="tagline" th:text="#{site.tagline}">Tagline</p>
+        <nav th:attr="aria-label=#{nav.label}">
+            <a th:href="@{/}" th:text="#{nav.home}">Home</a>
+        </nav>
+    </div>
+</header>
+<footer th:fragment="footer" class="site-footer">
+    <div class="container"><p th:text="#{footer.text}">Footer</p></div>
+</footer>
+</body>
+</html>

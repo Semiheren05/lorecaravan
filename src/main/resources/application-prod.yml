@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  data:
+    redis:
+      host: ${REDIS_HOST}
+
+# The app must run only behind Nginx and be bound to 127.0.0.1;
+# otherwise clients could spoof X-Forwarded-* headers.
+server:
+  forward-headers-strategy: native
+
+management:
+  endpoint:
+    health:
+      show-details: never
+      show-components: never
