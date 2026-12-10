@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.me})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{me.heading}">My account</h1>
+    <dl class="account-details">
+        <dt th:text="#{me.username}">Username</dt><dd th:text="${account.username()}">name</dd>
+        <dt th:text="#{me.email}">Email</dt><dd th:text="${account.email()}">mail</dd>
+        <dt th:text="#{me.roles}">Roles</dt><dd th:text="${#strings.listJoin(account.roles(), ', ')}">USER</dd>
+        <dt th:text="#{me.reputation}">Reputation</dt><dd th:text="${account.reputation()}">0</dd>
+        <dt th:text="#{me.joined}">Member since</dt>
+        <dd th:text="${#temporals.format(account.createdAt(), 'yyyy-MM-dd', 'UTC')}">date</dd>
+    </dl>
+    <p><a th:href="@{'/u/' + ${account.username()}}" th:text="#{me.publicprofile}">Public profile</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

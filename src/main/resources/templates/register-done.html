@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.register})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{register.done.heading}">Check your email</h1>
+    <p th:text="#{register.done.text(${email})}">We sent a link.</p>
+    <p><a th:href="@{/resend-verification}" th:text="#{register.done.resend}">Resend</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

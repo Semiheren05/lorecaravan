@@ -23,3 +23,10 @@ springdoc:
 logging:
   level:
     org.hibernate.SQL: ${SQL_LOG_LEVEL:INFO}   # set SQL_LOG_LEVEL=DEBUG to see SQL
+
+lorecaravan:
+  base-url: ${BASE_URL:http://localhost:${server.port}}
+  security:
+    # Dev-only default (>= 32 bytes). Never use it outside local development.
+    jwt-secret: ${JWT_SECRET:dev-only-jwt-secret-change-me-0123456789abcdef}
+    cookie-secure: false

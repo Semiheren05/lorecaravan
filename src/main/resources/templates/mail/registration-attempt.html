@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p th:text="#{mail.attempt.greeting(${username})}">Hello</p>
+<p th:text="#{mail.attempt.body}">Someone tried to sign up.</p>
+<p th:text="#{mail.attempt.ignore}">If this was not you, do nothing.</p>
+<p><span th:text="#{mail.attempt.forgot}">Forgot your password?</span> <a th:href="${forgotUrl}" th:text="${forgotUrl}">link</a></p>
+<p th:if="${unverified}"><span th:text="#{mail.attempt.unverified}">Not verified.</span> <a th:href="${resendUrl}" th:text="${resendUrl}">link</a></p>
+</body>
+</html>

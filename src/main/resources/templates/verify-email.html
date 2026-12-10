@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.verify})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{verify.heading}">Email verification</h1>
+    <div th:if="${verified}">
+        <p class="form-success" th:text="#{verify.success}">Verified</p>
+        <p><a class="button" th:href="@{/login}" th:text="#{nav.login}">Log in</a></p>
+    </div>
+    <div th:unless="${verified}">
+        <p class="form-error" th:text="#{verify.failure}">Invalid</p>
+        <p><a th:href="@{/resend-verification}" th:text="#{login.resend}">Resend</a></p>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

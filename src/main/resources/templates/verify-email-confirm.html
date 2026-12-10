@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.verify})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{verify.heading}">Email verification</h1>
+    <p th:text="#{verify.confirm.text}">Confirm</p>
+    <form th:action="@{/verify-email}" method="post" class="form-card">
+        <input type="hidden" name="token" th:value="${token}">
+        <button type="submit" class="button" th:text="#{verify.confirm.button}">Verify my email</button>
+    </form>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<p th:text="#{mail.verify.greeting(${username})}">Hello</p>
+<p th:text="#{mail.verify.body}">Please confirm your email address.</p>
+<p><a th:href="${link}" th:text="#{mail.verify.action}">Verify</a></p>
+<p th:text="${link}">link</p>
+<p th:text="#{mail.verify.footer}">Link valid for 24 hours.</p>
+</body>
+</html>

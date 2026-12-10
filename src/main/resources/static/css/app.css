@@ -37,3 +37,24 @@ a:focus-visible, button:focus-visible { outline: 3px solid #b45309; outline-offs
 .skip-link { position: absolute; left: -999px; }
 .skip-link:focus { left: 0; background: var(--bg); padding: 0.5rem; }
 .site-footer { background: var(--surface); color: var(--muted); border-top: 1px solid #c9ccd1; }
+.main-nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.nav-account { display: inline-flex; gap: 1rem; align-items: center; margin-left: auto; }
+.inline-form { display: inline; margin: 0; }
+.button-link { background: transparent; color: var(--accent); text-decoration: underline; padding: 0; }
+.button-link:hover { background: transparent; color: #083a67; }
+.form-card { max-width: 28rem; }
+.form-field { margin-bottom: 1rem; }
+.form-field label { display: block; font-weight: 600; }
+.form-field input[type="text"], .form-field input[type="email"], .form-field input[type="password"] {
+    width: 100%; padding: 0.5rem; font: inherit; border: 1px solid #6b7280; border-radius: 4px;
+}
+.field-error { color: #b00020; margin: 0.25rem 0 0; font-size: 0.9rem; }
+.form-error, .form-success { padding: 0.75rem; border-radius: 4px; }
+.form-error { background: #fde8ea; color: #7a0014; }
+.form-success { background: #e6f4ea; color: #14532d; }
+.account-details dt { font-weight: 600; }
+.account-details dd { margin: 0 0 0.75rem; }
+
+/* HTMX indicator styles (htmx.config.includeIndicatorStyles is disabled to keep the CSP free of inline styles) */
+.htmx-indicator { opacity: 0; transition: opacity 200ms ease-in; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }

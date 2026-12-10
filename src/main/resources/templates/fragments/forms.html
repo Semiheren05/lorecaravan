@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="errors(field)">
+    <p class="field-error" role="alert" th:each="message : ${#fields.errors(field)}" th:text="${message}">Error</p>
+</th:block>
+</body>
+</html>

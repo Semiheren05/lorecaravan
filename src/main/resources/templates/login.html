@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.login})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{login.heading}">Log in</h1>
+    <p class="form-success" role="status" th:if="${param.reset}" th:text="#{login.reset.success}">Password changed</p>
+    <p class="form-error" role="alert" th:if="${errorKey != null}" th:text="#{${errorKey}}">Invalid credentials</p>
+    <p th:if="${offerResend}"><a th:href="@{/resend-verification}" th:text="#{login.resend}">Resend</a></p>
+    <form class="form-card" th:action="@{/login}" method="post" novalidate>
+        <input type="hidden" name="next" th:value="${form.next()}">
+        <div class="form-field">
+            <label for="identifier" th:text="#{login.identifier}">Email or username</label>
+            <input id="identifier" name="identifier" type="text" th:value="${form.identifier()}"
+                   autocomplete="username" maxlength="254" required>
+        </div>
+        <div class="form-field">
+            <label for="password" th:text="#{login.password}">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="button" th:text="#{login.submit}">Log in</button>
+    </form>
+    <p><a th:href="@{/forgot-password}" th:text="#{login.forgot}">Forgot password?</a></p>
+    <p><a th:href="@{/register}" th:text="#{login.signup}">Sign up</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

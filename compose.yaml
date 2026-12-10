@@ -25,6 +25,12 @@ services:
       timeout: 3s
       retries: 10
 
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # web UI: http://localhost:8025
+
   app:
     profiles: ["app"]
     build: .
@@ -36,6 +42,15 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-}
       REDIS_HOST: redis
       REDIS_PORT: "6379"
+      # No defaults on purpose for secrets: without values in .env the app fails at startup.
+      JWT_SECRET: ${JWT_SECRET:-}
+      BASE_URL: ${BASE_URL:-}
+      # Empty MAIL_HOST in prod: MailService refuses to start (fails at startup); there is no localhost fallback.
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@lorecaravan.semiheren.com}
     depends_on:
       postgres:
         condition: service_healthy

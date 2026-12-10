@@ -6,6 +6,18 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST}
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
 
 # The app must run only behind Nginx and be bound to 127.0.0.1;
 # otherwise clients could spoof X-Forwarded-* headers.
@@ -17,3 +29,10 @@ management:
     health:
       show-details: never
       show-components: never
+
+lorecaravan:
+  base-url: ${BASE_URL}
+  security:
+    # No defaults on purpose: the application refuses to start without them.
+    jwt-secret: ${JWT_SECRET}
+    cookie-secure: true
