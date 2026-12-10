@@ -2,7 +2,7 @@ spring:
   thymeleaf:
     cache: false
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/lorecaravan}
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/lorecaravan}
     username: ${DB_USERNAME:lorecaravan}
     password: ${DB_PASSWORD:lorecaravan}
   data:

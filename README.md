@@ -15,7 +15,7 @@ docker compose up -d
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 ```
 
-Open http://localhost:8080. To run the app itself in Docker: `docker compose --profile app up --build`.
+Open http://localhost:8081 (Swagger UI: http://localhost:8081/swagger-ui.html). PostgreSQL is published on host port 5433, Redis on 6379. To run the app itself in Docker: `docker compose --profile app up --build`.
 
 ## Test
 
