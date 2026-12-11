@@ -118,6 +118,7 @@
         </section>
         <p>
             <a th:href="@{/admin/games/{id}/patches(id=${game.id()})}" th:text="#{admin.patches.link}">Patches</a>
+            <a th:href="@{/admin/games/{id}/classes(id=${game.id()})}" th:text="#{admin.classes.link}">Classes</a>
             <a th:href="@{/games/{slug}(slug=${game.slug()})}" th:text="#{admin.games.view}">View</a>
             <a th:href="@{/admin/games}" th:text="#{admin.games.back}">Back to games</a>
         </p>

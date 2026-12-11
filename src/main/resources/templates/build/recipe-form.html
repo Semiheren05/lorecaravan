@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${editing} ? #{recipe.edit.title} : #{recipe.new.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{build/parts :: gameHeader}"></th:block>
+    <h2 th:text="${editing} ? #{recipe.edit.title} : #{recipe.new.title}">New recipe</h2>
+    <form class="form-card form-wide" method="post" novalidate th:action="@{${formAction}}">
+        <div class="form-field">
+            <label for="itemName" th:text="#{recipe.field.item}">Crafted item</label>
+            <input id="itemName" name="itemName" type="text" th:value="${form.itemName}" maxlength="120" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.itemName')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="profession" th:text="#{recipe.field.profession}">Profession</label>
+            <input id="profession" name="profession" type="text" th:value="${form.profession}" maxlength="60" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.profession')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="requiredLevel" th:text="#{recipe.field.level}">Required level</label>
+            <input id="requiredLevel" name="requiredLevel" type="text" inputmode="numeric" th:value="${form.requiredLevel}" maxlength="4">
+            <th:block th:replace="~{fragments/forms :: errors('form.requiredLevel')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="patchId" th:text="#{build.field.patch}">Game patch</label>
+            <select id="patchId" name="patchId" required>
+                <option value="" th:text="#{build.select.choose}">Choose</option>
+                <option th:each="o : ${options.patches()}" th:value="${o.id()}" th:text="${o.label()}"
+                        th:selected="${form.patchId != null and o.id() == form.patchId}">Patch</option>
+            </select>
+            <th:block th:replace="~{fragments/forms :: errors('form.patchId')}"></th:block>
+        </div>
+        <fieldset class="form-field">
+            <legend th:text="#{recipe.ingredients}">Ingredients</legend>
+            <div id="ingredient-rows">
+                <th:block th:each="i : ${#numbers.sequence(0, form.ingredientRowCount() - 1)}">
+                <th:block
+                          th:replace="~{build/parts :: ingredientRow(${form.cell(form.ingName, i)}, ${form.cell(form.ingQty, i)})}"></th:block>
+                </th:block>
+            </div>
+            <button type="button" class="button button-secondary" th:text="#{build.row.add}"
+                    th:attr="hx-get=@{/games/{slug}/recipes/rows/ingredient(slug=${game.slug()})}"
+                    hx-target="#ingredient-rows" hx-swap="beforeend">Add row</button>
+            <p class="field-hint" th:text="#{recipe.ingredients.hint}">Between 1 and 30 ingredients.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.ingName')}"></th:block>
+        </fieldset>
+        <div class="form-field">
+            <label for="stepsMd" th:text="#{recipe.field.steps}">Steps</label>
+            <textarea id="stepsMd" name="stepsMd" rows="8" maxlength="10000" th:text="${form.stepsMd}"></textarea>
+            <p class="field-hint" th:text="#{build.markdown.hint}">Markdown is supported.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.stepsMd')}"></th:block>
+            <button type="button" class="button button-secondary" th:text="#{build.preview}"
+                    th:attr="hx-post=@{/markdown/preview}" hx-include="#stepsMd" hx-target="#steps-preview"
+                    hx-swap="innerHTML">Preview</button>
+            <div id="steps-preview" aria-live="polite"></div>
+        </div>
+        <button type="submit" class="button" th:text="#{build.save}">Save</button>
+    </form>
+    <p><a th:href="@{/games/{slug}/recipes(slug=${game.slug()})}" th:text="#{recipe.back}">Back to recipes</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

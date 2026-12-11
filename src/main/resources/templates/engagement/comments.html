@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Needs "section" (CommentSection); optional "commentError" (message key) and "draft". Replaced in place by HTMX. -->
+<section id="comments" class="comments" th:fragment="section" aria-labelledby="comments-heading"
+         th:with="base=@{/engage/{t}/{id}(t=${section.typePath()},id=${section.targetId()})}">
+    <h2 id="comments-heading" th:text="#{comments.heading(${section.total()})}">Comments</h2>
+    <p class="form-error" role="alert" th:if="${commentError != null}" th:text="#{${commentError}}">Error</p>
+
+    <form th:if="${currentUser != null}" method="post" class="comment-form"
+          th:action="${base + '/comments'}" th:attr="hx-post=${base + '/comments'}"
+          hx-target="#comments" hx-swap="outerHTML">
+        <div class="form-field">
+            <label for="comment-body" th:text="#{comments.add}">Add a comment</label>
+            <textarea id="comment-body" name="body" rows="4" maxlength="5000" required th:text="${draft}"></textarea>
+            <p class="field-hint" th:text="#{comments.hint}">Markdown is supported.</p>
+        </div>
+        <button type="submit" class="button" th:text="#{comments.submit}">Post comment</button>
+    </form>
+    <p th:if="${currentUser == null}">
+        <a th:href="@{/login(next=${section.targetUrl()})}" th:text="#{comments.login}">Log in to comment</a>
+    </p>
+
+    <p th:if="${section.comments().isEmpty()}" th:text="#{comments.empty}">No comments yet.</p>
+    <ol class="comment-list" th:unless="${section.comments().isEmpty()}">
+        <li th:each="c : ${section.comments()}" class="comment">
+            <th:block th:replace="~{engagement/comments :: item(${c}, ${section}, true)}"></th:block>
+            <ol class="comment-list comment-replies" th:unless="${c.replies().isEmpty()}">
+                <li th:each="r : ${c.replies()}" class="comment">
+                    <th:block th:replace="~{engagement/comments :: item(${r}, ${section}, false)}"></th:block>
+                </li>
+            </ol>
+        </li>
+    </ol>
+
+    <nav class="pagination" th:if="${section.totalPages() > 1}" th:attr="aria-label=#{comments.pagination}">
+        <a th:if="${section.hasPrevious()}" th:href="${base + '/comments?page=' + (section.page() - 1)}"
+           th:attr="hx-get=${base + '/comments?page=' + (section.page() - 1)}" hx-target="#comments" hx-swap="outerHTML"
+           th:text="#{games.page.prev}">Previous</a>
+        <span th:text="#{games.page.of(${section.page() + 1}, ${section.totalPages()})}">Page 1 of 1</span>
+        <a th:if="${section.hasNext()}" th:href="${base + '/comments?page=' + (section.page() + 1)}"
+           th:attr="hx-get=${base + '/comments?page=' + (section.page() + 1)}" hx-target="#comments" hx-swap="outerHTML"
+           th:text="#{games.page.next}">Next</a>
+    </nav>
+</section>
+
+<!-- One comment. bodyHtml is sanitized Markdown output (th:utext is safe here). -->
+<div th:fragment="item(c, section, topLevel)" class="comment-body-wrap">
+    <p class="comment-meta">
+        <strong th:text="${c.authorName() != null} ? ${c.authorName()} : #{comments.unknown.author}">name</strong>
+        <time th:text="${#temporals.format(c.createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">date</time>
+        <span th:if="${c.editedAt() != null}" th:text="#{comments.edited}">(edited)</span>
+    </p>
+    <p th:if="${c.deleted()}" class="comment-deleted" th:text="#{comments.deleted}">This comment was deleted.</p>
+    <div th:unless="${c.deleted()}" class="markdown-body" th:utext="${c.bodyHtml()}">Body</div>
+    <div class="comment-actions" th:unless="${c.deleted()}">
+        <details th:if="${topLevel and currentUser != null}">
+            <summary th:text="#{comments.reply}">Reply</summary>
+            <form method="post" th:action="@{/engage/{t}/{id}/comments(t=${section.typePath()},id=${section.targetId()})}"
+                  th:attr="hx-post=@{/engage/{t}/{id}/comments(t=${section.typePath()},id=${section.targetId()})}"
+                  hx-target="#comments" hx-swap="outerHTML">
+                <input type="hidden" name="parentId" th:value="${c.id()}">
+                <label th:for="${'reply-' + c.id()}" class="visually-hidden" th:text="#{comments.reply}">Reply</label>
+                <textarea th:id="${'reply-' + c.id()}" name="body" rows="3" maxlength="5000" required></textarea>
+                <button type="submit" class="button" th:text="#{comments.submit}">Post comment</button>
+            </form>
+        </details>
+        <details th:if="${c.canEdit()}">
+            <summary th:text="#{comments.edit}">Edit</summary>
+            <form method="post" th:action="@{/comments/{id}/edit(id=${c.id()})}"
+                  th:attr="hx-post=@{/comments/{id}/edit(id=${c.id()})}" hx-target="#comments" hx-swap="outerHTML">
+                <label th:for="${'edit-' + c.id()}" class="visually-hidden" th:text="#{comments.edit}">Edit</label>
+                <textarea th:id="${'edit-' + c.id()}" name="body" rows="3" maxlength="5000" required th:text="${c.rawBody()}"></textarea>
+                <button type="submit" class="button" th:text="#{comments.save}">Save</button>
+            </form>
+        </details>
+        <form th:if="${c.canDelete()}" class="inline-form" method="post" th:action="@{/comments/{id}/delete(id=${c.id()})}"
+              th:attr="hx-post=@{/comments/{id}/delete(id=${c.id()})}" hx-target="#comments" hx-swap="outerHTML">
+            <button type="submit" class="button button-link" th:text="#{comments.delete}">Delete</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>

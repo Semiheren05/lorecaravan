@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${editing} ? #{build.edit.title} : #{build.new.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{build/parts :: gameHeader}"></th:block>
+    <h2 th:text="${editing} ? #{build.edit.title} : #{build.new.title}">New build</h2>
+    <form class="form-card form-wide" method="post" novalidate th:action="@{${formAction}}">
+        <div class="form-field">
+            <label for="title" th:text="#{build.field.title}">Title</label>
+            <input id="title" name="title" type="text" th:value="${form.title}" maxlength="120" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.title')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="classId" th:text="#{build.field.class}">Class</label>
+            <select id="classId" name="classId" required>
+                <option value="" th:text="#{build.select.choose}">Choose</option>
+                <option th:each="o : ${options.classes()}" th:value="${o.id()}" th:text="${o.label()}"
+                        th:selected="${form.classId != null and o.id() == form.classId}">Class</option>
+            </select>
+            <p class="field-hint" th:if="${options.classes().isEmpty()}" th:text="#{build.noclasses}">No classes yet.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.classId')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="patchId" th:text="#{build.field.patch}">Game patch</label>
+            <select id="patchId" name="patchId" required>
+                <option value="" th:text="#{build.select.choose}">Choose</option>
+                <option th:each="o : ${options.patches()}" th:value="${o.id()}" th:text="${o.label()}"
+                        th:selected="${form.patchId != null and o.id() == form.patchId}">Patch</option>
+            </select>
+            <th:block th:replace="~{fragments/forms :: errors('form.patchId')}"></th:block>
+        </div>
+        <fieldset class="form-field">
+            <legend th:text="#{build.field.playstyle}">Playstyle</legend>
+            <label class="check-option"><input type="radio" name="playstyle" value="PVE" th:checked="${form.playstyle == 'PVE'}"> <span th:text="#{build.playstyle.PVE}">PvE</span></label>
+            <label class="check-option"><input type="radio" name="playstyle" value="PVP" th:checked="${form.playstyle == 'PVP'}"> <span th:text="#{build.playstyle.PVP}">PvP</span></label>
+            <label class="check-option"><input type="radio" name="playstyle" value="RAID" th:checked="${form.playstyle == 'RAID'}"> <span th:text="#{build.playstyle.RAID}">Raid</span></label>
+            <th:block th:replace="~{fragments/forms :: errors('form.playstyle')}"></th:block>
+        </fieldset>
+        <div class="form-field">
+            <label for="summary" th:text="#{build.field.summary}">Summary</label>
+            <textarea id="summary" name="summary" rows="2" maxlength="300" th:text="${form.summary}"></textarea>
+            <th:block th:replace="~{fragments/forms :: errors('form.summary')}"></th:block>
+        </div>
+
+        <fieldset class="form-field">
+            <legend th:text="#{build.equipment}">Equipment</legend>
+            <div id="equipment-rows">
+                <th:block th:each="i : ${#numbers.sequence(0, form.equipmentRowCount() - 1)}">
+                <th:block
+                          th:replace="~{build/parts :: equipmentRow(${form.cell(form.equipSlot, i)}, ${form.cell(form.equipItem, i)}, ${form.cell(form.equipNotes, i)})}"></th:block>
+</th:block>
+            </div>
+            <button type="button" class="button button-secondary" th:text="#{build.row.add}"
+                    th:attr="hx-get=@{/games/{slug}/builds/rows/equipment(slug=${game.slug()})}"
+                    hx-target="#equipment-rows" hx-swap="beforeend">Add row</button>
+            <p class="field-hint" th:text="#{build.rows.hint}">Empty rows are ignored.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.equipSlot')}"></th:block>
+        </fieldset>
+        <fieldset class="form-field">
+            <legend th:text="#{build.skills}">Skills</legend>
+            <div id="skill-rows">
+                <th:block th:each="i : ${#numbers.sequence(0, form.skillRowCount() - 1)}">
+                <th:block
+                          th:replace="~{build/parts :: skillRow(${form.cell(form.skillName, i)}, ${form.cell(form.skillLevel, i)}, ${form.cell(form.skillNotes, i)})}"></th:block>
+</th:block>
+            </div>
+            <button type="button" class="button button-secondary" th:text="#{build.row.add}"
+                    th:attr="hx-get=@{/games/{slug}/builds/rows/skill(slug=${game.slug()})}"
+                    hx-target="#skill-rows" hx-swap="beforeend">Add row</button>
+            <th:block th:replace="~{fragments/forms :: errors('form.skillName')}"></th:block>
+        </fieldset>
+        <fieldset class="form-field">
+            <legend th:text="#{build.stats}">Stats</legend>
+            <div id="stat-rows">
+                <th:block th:each="i : ${#numbers.sequence(0, form.statRowCount() - 1)}">
+                <th:block
+                          th:replace="~{build/parts :: statRow(${form.cell(form.statName, i)}, ${form.cell(form.statValue, i)})}"></th:block>
+</th:block>
+            </div>
+            <button type="button" class="button button-secondary" th:text="#{build.row.add}"
+                    th:attr="hx-get=@{/games/{slug}/builds/rows/stat(slug=${game.slug()})}"
+                    hx-target="#stat-rows" hx-swap="beforeend">Add row</button>
+            <th:block th:replace="~{fragments/forms :: errors('form.statName')}"></th:block>
+        </fieldset>
+
+        <div class="form-field">
+            <label for="descriptionMd" th:text="#{build.field.description}">Description</label>
+            <textarea id="descriptionMd" name="descriptionMd" rows="12" maxlength="20000" th:text="${form.descriptionMd}"></textarea>
+            <p class="field-hint" th:text="#{build.markdown.hint}">Markdown is supported.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.descriptionMd')}"></th:block>
+            <button type="button" class="button button-secondary" th:text="#{build.preview}"
+                    th:attr="hx-post=@{/markdown/preview}" hx-include="#descriptionMd" hx-target="#description-preview"
+                    hx-swap="innerHTML">Preview</button>
+            <div id="description-preview" aria-live="polite"></div>
+        </div>
+        <button type="submit" class="button" th:text="#{build.save}">Save</button>
+    </form>
+    <p><a th:href="@{/games/{slug}/builds(slug=${game.slug()})}" th:text="#{build.back}">Back to builds</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

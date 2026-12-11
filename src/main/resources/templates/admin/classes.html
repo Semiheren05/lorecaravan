@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin.classes})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{admin.classes.heading(${game.name()})}">Classes</h1>
+    <p class="form-error" role="alert" th:if="${inUse}" th:text="#{admin.classes.inuse}">In use</p>
+    <p th:if="${classes.isEmpty()}" th:text="#{admin.classes.empty}">No classes yet.</p>
+    <table class="data-table" th:unless="${classes.isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{admin.classes.name}">Name</th>
+            <th scope="col" th:text="#{admin.game.slug}">Slug</th>
+            <th scope="col" th:text="#{admin.classes.order}">Order</th>
+            <th scope="col" th:text="#{admin.games.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${classes}">
+            <td th:text="${c.name()}">Name</td>
+            <td th:text="${c.slug()}">slug</td>
+            <td th:text="${c.sortOrder()}">0</td>
+            <td>
+                <form class="inline-form" method="post"
+                      th:action="@{/admin/games/{id}/classes/{classId}/delete(id=${game.id()},classId=${c.id()})}">
+                    <button type="submit" class="button button-link" th:text="#{admin.patches.delete}">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 th:text="#{admin.classes.add}">Add a class</h2>
+    <form class="form-card" method="post" novalidate th:action="@{/admin/games/{id}/classes(id=${game.id()})}">
+        <div class="form-field">
+            <label for="name" th:text="#{admin.classes.name}">Name</label>
+            <input id="name" name="name" type="text" th:value="${form.name}" maxlength="80" required>
+            <th:block th:replace="~{fragments/forms :: errors('form.name')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="slug" th:text="#{admin.game.slug}">Slug</label>
+            <input id="slug" name="slug" type="text" th:value="${form.slug}" maxlength="60">
+            <p class="field-hint" th:text="#{admin.game.slug.hint}">Leave empty to generate it from the name.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.slug')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="sortOrder" th:text="#{admin.classes.order}">Order</label>
+            <input id="sortOrder" name="sortOrder" type="text" inputmode="numeric" th:value="${form.sortOrder}" maxlength="5">
+            <th:block th:replace="~{fragments/forms :: errors('form.sortOrder')}"></th:block>
+        </div>
+        <button type="submit" class="button" th:text="#{admin.classes.add.submit}">Add class</button>
+    </form>
+    <p><a th:href="@{/admin/games/{id}/edit(id=${game.id()})}" th:text="#{admin.patches.back}">Back to the game</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

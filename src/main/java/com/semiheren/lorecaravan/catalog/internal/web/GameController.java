@@ -38,11 +38,7 @@ public class GameController {
         return tab(slug, GameTab.OVERVIEW, user, request, response, model);
     }
 
-    @GetMapping("/games/{slug}/builds")
-    public String builds(@PathVariable String slug, @AuthenticationPrincipal CurrentUser user,
-            HttpServletRequest request, HttpServletResponse response, Model model) {
-        return tab(slug, GameTab.BUILDS, user, request, response, model);
-    }
+    // The builds tab (/games/{slug}/builds) is served by the build module.
 
     @GetMapping("/games/{slug}/wiki")
     public String wiki(@PathVariable String slug, @AuthenticationPrincipal CurrentUser user,

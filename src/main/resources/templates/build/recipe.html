@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${recipe.itemName()})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{build/parts :: gameHeader}"></th:block>
+    <div id="tab-content">
+        <th:block th:replace="~{build/parts :: tabs}"></th:block>
+        <th:block th:replace="~{build/parts :: subnav}"></th:block>
+        <article class="content-detail">
+            <h2 th:text="${recipe.itemName()}">Item</h2>
+            <th:block th:replace="~{build/parts :: badges(${recipe.oldPatch()}, false)}"></th:block>
+            <p class="content-meta">
+                <span th:text="${recipe.profession()}">Profession</span> ·
+                <span th:if="${recipe.requiredLevel() != null}" th:text="#{recipe.level.short(${recipe.requiredLevel()})}">Level 1</span>
+                <span th:if="${recipe.requiredLevel() != null}">·</span>
+                <span th:text="#{build.patch.label(${recipe.patchVersion()})}">Patch</span> ·
+                <span th:text="${recipe.authorName() != null} ? #{build.by(${recipe.authorName()})} : #{build.by.unknown}">By</span> ·
+                <time th:text="${#temporals.format(recipe.createdAt(), 'yyyy-MM-dd', 'UTC')}">date</time>
+                <span th:if="${recipe.updatedAt() != recipe.createdAt()}"
+                      th:text="#{build.updated(${#temporals.format(recipe.updatedAt(), 'yyyy-MM-dd', 'UTC')})}">(updated)</span>
+            </p>
+            <p th:if="${recipe.oldPatch()}" class="form-error" role="note" th:text="#{recipe.oldpatch.notice}">Old patch notice</p>
+
+            <th:block th:replace="~{engagement/box :: box}"></th:block>
+
+            <div class="content-actions" th:if="${recipe.canEdit() or recipe.canDelete()}">
+                <a th:if="${recipe.canEdit()}" class="button button-secondary" th:href="@{${recipe.url() + '/edit'}}"
+                   th:text="#{build.edit}">Edit</a>
+                <form th:if="${recipe.canDelete()}" class="inline-form" method="post" th:action="@{${recipe.url() + '/delete'}}">
+                    <button type="submit" class="button button-secondary" th:text="#{build.delete}">Delete</button>
+                </form>
+            </div>
+
+            <section>
+                <h3 th:text="#{recipe.ingredients}">Ingredients</h3>
+                <table class="data-table">
+                    <thead><tr>
+                        <th scope="col" th:text="#{recipe.ingredient.name}">Ingredient</th>
+                        <th scope="col" th:text="#{recipe.ingredient.qty}">Quantity</th>
+                    </tr></thead>
+                    <tbody><tr th:each="i : ${recipe.ingredients()}"><td th:text="${i.name()}">Item</td><td th:text="${i.quantity()}">1</td></tr></tbody>
+                </table>
+            </section>
+            <section th:if="${!recipe.stepsHtml().isEmpty()}">
+                <h3 th:text="#{recipe.steps}">Steps</h3>
+                <div class="markdown-body" th:utext="${recipe.stepsHtml()}">Steps</div>
+            </section>
+
+            <div id="comments" th:attr="hx-get=@{/engage/recipe/{id}/comments(id=${recipe.id()})}" hx-trigger="load"
+                 hx-swap="outerHTML">
+                <noscript><a th:href="@{/engage/recipe/{id}/comments(id=${recipe.id()})}" th:text="#{comments.noscript}">Show comments</a></noscript>
+            </div>
+        </article>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

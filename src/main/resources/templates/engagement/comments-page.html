@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.comments})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <p><a th:href="${section.targetUrl()}" th:text="#{comments.back}">Back to the content</a></p>
+    <th:block th:replace="~{engagement/comments :: section}"></th:block>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

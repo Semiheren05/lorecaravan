@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Needs the variables "engage" (EngagementState), "nextUrl" (page to return to after login) and "canVote". Replaced in place by HTMX. -->
+<div id="engage-box" class="engage-box" th:fragment="box"
+     th:with="base=@{/engage/{t}/{id}(t=${engage.path()},id=${engage.id()})}">
+    <div class="vote-group" role="group" th:attr="aria-label=#{engage.vote.label}">
+        <th:block th:if="${currentUser != null and canVote}">
+            <form method="post" th:action="${base + '/vote?value=1'}" th:attr="hx-post=${base + '/vote?value=1'}"
+                  hx-target="#engage-box" hx-swap="outerHTML">
+                <button type="submit" class="button vote-button" th:classappend="${engage.myVote() == 1} ? 'vote-active'"
+                        th:attr="aria-pressed=${engage.myVote() == 1}" th:text="#{engage.vote.up}">Upvote</button>
+            </form>
+            <span class="vote-score" aria-live="polite"
+                  th:text="#{engage.score(${engage.score()})}">Score: 0</span>
+            <form method="post" th:action="${base + '/vote?value=-1'}" th:attr="hx-post=${base + '/vote?value=-1'}"
+                  hx-target="#engage-box" hx-swap="outerHTML">
+                <button type="submit" class="button vote-button" th:classappend="${engage.myVote() == -1} ? 'vote-active'"
+                        th:attr="aria-pressed=${engage.myVote() == -1}" th:text="#{engage.vote.down}">Downvote</button>
+            </form>
+        </th:block>
+        <th:block th:if="${currentUser != null and !canVote}">
+            <span class="vote-score" th:text="#{engage.score(${engage.score()})}">Score: 0</span>
+            <span class="field-hint" th:text="#{engage.vote.own}">You cannot vote on your own content.</span>
+        </th:block>
+        <th:block th:if="${currentUser == null}">
+            <span class="vote-score" th:text="#{engage.score(${engage.score()})}">Score: 0</span>
+            <a class="button" th:href="@{/login(next=${nextUrl})}" th:text="#{engage.login.vote}">Log in to vote</a>
+        </th:block>
+    </div>
+    <form th:if="${currentUser != null}" method="post"
+          th:action="${base + (engage.favorite() ? '/unfavorite' : '/favorite')}"
+          th:attr="hx-post=${base + (engage.favorite() ? '/unfavorite' : '/favorite')}"
+          hx-target="#engage-box" hx-swap="outerHTML">
+        <button type="submit" class="button button-secondary" th:attr="aria-pressed=${engage.favorite()}"
+                th:text="${engage.favorite()} ? #{engage.unsave} : #{engage.save}">Save</button>
+    </form>
+</div>
+</body>
+</html>

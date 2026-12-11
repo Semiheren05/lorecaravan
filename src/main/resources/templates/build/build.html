@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${build.title()})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{build/parts :: gameHeader}"></th:block>
+    <div id="tab-content">
+        <th:block th:replace="~{build/parts :: tabs}"></th:block>
+        <th:block th:replace="~{build/parts :: subnav}"></th:block>
+        <article class="content-detail">
+            <h2 th:text="${build.title()}">Title</h2>
+            <th:block th:replace="~{build/parts :: badges(${build.oldPatch()}, ${build.outdated()})}"></th:block>
+            <p class="content-meta">
+                <span th:text="${build.className()}">Class</span> ·
+                <span th:text="#{${'build.playstyle.' + build.playstyle()}}">PvE</span> ·
+                <span th:text="#{build.patch.label(${build.patchVersion()})}">Patch</span> ·
+                <span th:text="${build.authorName() != null} ? #{build.by(${build.authorName()})} : #{build.by.unknown}">By</span> ·
+                <time th:text="${#temporals.format(build.createdAt(), 'yyyy-MM-dd', 'UTC')}">date</time>
+                <span th:if="${build.updatedAt() != build.createdAt()}"
+                      th:text="#{build.updated(${#temporals.format(build.updatedAt(), 'yyyy-MM-dd', 'UTC')})}">(updated)</span>
+            </p>
+            <p th:if="${build.oldPatch()}" class="form-error" role="note" th:text="#{build.oldpatch.notice}">Old patch notice</p>
+            <p class="content-summary" th:if="${build.summary() != null}" th:text="${build.summary()}">Summary</p>
+
+            <th:block th:replace="~{engagement/box :: box}"></th:block>
+
+            <div class="content-actions" th:if="${build.canEdit() or build.canDelete() or build.canMarkOutdated()}">
+                <a th:if="${build.canEdit()}" class="button button-secondary" th:href="@{${build.url() + '/edit'}}"
+                   th:text="#{build.edit}">Edit</a>
+                <form th:if="${build.canDelete()}" class="inline-form" method="post" th:action="@{${build.url() + '/delete'}}">
+                    <button type="submit" class="button button-secondary" th:text="#{build.delete}">Delete</button>
+                </form>
+                <form th:if="${build.canMarkOutdated() and !build.outdated()}" class="inline-form" method="post"
+                      th:action="@{${build.url() + '/outdated'}}">
+                    <button type="submit" class="button button-secondary" th:text="#{build.mark.outdated}">Mark as outdated</button>
+                </form>
+                <form th:if="${build.canMarkOutdated() and build.outdated()}" class="inline-form" method="post"
+                      th:action="@{${build.url() + '/current'}}">
+                    <button type="submit" class="button button-secondary" th:text="#{build.mark.current}">Mark as current</button>
+                </form>
+            </div>
+
+            <section th:if="${!build.equipment().isEmpty()}">
+                <h3 th:text="#{build.equipment}">Equipment</h3>
+                <table class="data-table">
+                    <thead><tr>
+                        <th scope="col" th:text="#{build.equipment.slot}">Slot</th>
+                        <th scope="col" th:text="#{build.equipment.item}">Item</th>
+                        <th scope="col" th:text="#{build.notes}">Notes</th>
+                    </tr></thead>
+                    <tbody><tr th:each="e : ${build.equipment()}">
+                        <td th:text="${e.slot()}">Slot</td><td th:text="${e.item()}">Item</td><td th:text="${e.notes()}">Notes</td>
+                    </tr></tbody>
+                </table>
+            </section>
+            <section th:if="${!build.skills().isEmpty()}">
+                <h3 th:text="#{build.skills}">Skills</h3>
+                <table class="data-table">
+                    <thead><tr>
+                        <th scope="col" th:text="#{build.skill.name}">Skill</th>
+                        <th scope="col" th:text="#{build.skill.level}">Level</th>
+                        <th scope="col" th:text="#{build.notes}">Notes</th>
+                    </tr></thead>
+                    <tbody><tr th:each="s : ${build.skills()}">
+                        <td th:text="${s.name()}">Skill</td><td th:text="${s.level()}">1</td><td th:text="${s.notes()}">Notes</td>
+                    </tr></tbody>
+                </table>
+            </section>
+            <section th:if="${!build.stats().isEmpty()}">
+                <h3 th:text="#{build.stats}">Stats</h3>
+                <table class="data-table">
+                    <thead><tr>
+                        <th scope="col" th:text="#{build.stat.name}">Stat</th>
+                        <th scope="col" th:text="#{build.stat.value}">Value</th>
+                    </tr></thead>
+                    <tbody><tr th:each="s : ${build.stats()}"><td th:text="${s.name()}">Stat</td><td th:text="${s.value()}">1</td></tr></tbody>
+                </table>
+            </section>
+            <section th:if="${!build.descriptionHtml().isEmpty()}">
+                <h3 th:text="#{build.description}">Description</h3>
+                <div class="markdown-body" th:utext="${build.descriptionHtml()}">Description</div>
+            </section>
+
+            <div id="comments" th:attr="hx-get=@{/engage/build/{id}/comments(id=${build.id()})}" hx-trigger="load"
+                 hx-swap="outerHTML">
+                <noscript><a th:href="@{/engage/build/{id}/comments(id=${build.id()})}" th:text="#{comments.noscript}">Show comments</a></noscript>
+            </div>
+        </article>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

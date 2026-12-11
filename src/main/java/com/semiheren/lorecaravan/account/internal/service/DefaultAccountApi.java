@@ -35,6 +35,25 @@ public class DefaultAccountApi implements AccountApi {
 
     @Override
     @Transactional(readOnly = true)
+    public Optional<CurrentUser> findActiveUserByUsername(String username) {
+        if (username == null || username.isBlank()) {
+            return Optional.empty();
+        }
+        return userRepository.findWithRolesByUsername(username)
+                .filter(user -> user.getStatus() == AccountStatus.ACTIVE)
+                .map(mapper::toCurrentUser);
+    }
+
+    @Override
+    @Transactional
+    public void adjustReputation(long userId, int delta) {
+        if (delta != 0) {
+            userRepository.addReputation(userId, delta);
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Map<Long, String> usernamesByIds(Collection<Long> userIds) {
         Map<Long, String> names = new HashMap<>();
         if (userIds == null || userIds.isEmpty()) {

@@ -295,4 +295,21 @@ class CatalogFixesTests extends CatalogIntegrationTestBase {
 
         assertThat(count("select count(*) from game_requests where requester_id = ?", user.id())).isEqualTo(5);
     }
+
+    // ---- CatalogApi.classNames ----
+
+    @Test
+    void classNames_birSorgudaIsimleriDoner_bilinmeyenIdYokSayilir() {
+        long game = createGame("cn-" + unique(), "Class names", "PUBLISHED", true, null);
+        long warrior = jdbc.queryForObject(
+                "insert into game_classes (game_id, slug, name) values (?, 'warrior', 'Warrior') returning id",
+                Long.class, game);
+        long mage = jdbc.queryForObject(
+                "insert into game_classes (game_id, slug, name) values (?, 'mage', 'Mage') returning id",
+                Long.class, game);
+
+        assertThat(catalogApi.classNames(List.of(warrior, mage, 987654321L)))
+                .containsEntry(warrior, "Warrior").containsEntry(mage, "Mage").hasSize(2);
+        assertThat(catalogApi.classNames(List.of())).isEmpty();
+    }
 }

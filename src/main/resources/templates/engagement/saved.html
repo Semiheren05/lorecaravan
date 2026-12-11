@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.saved})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{saved.heading}">Saved</h1>
+    <p th:if="${saved.items().isEmpty()}" th:text="#{saved.empty}">Nothing saved yet.</p>
+    <ul class="saved-list" th:unless="${saved.items().isEmpty()}">
+        <li th:each="item : ${saved.items()}">
+            <span class="badge" th:text="#{${'saved.type.' + item.typePath()}}">Build</span>
+            <a th:if="${item.available()}" th:href="${item.url()}" th:text="${item.title()}">Title</a>
+            <th:block th:unless="${item.available()}">
+                <span class="saved-unavailable" th:text="#{saved.unavailable}">No longer available</span>
+                <form class="inline-form" method="post"
+                      th:action="@{/engage/{t}/{id}/unfavorite(t=${item.typePath()},id=${item.targetId()},from='saved')}">
+                    <button type="submit" class="button button-link" th:text="#{saved.remove}">Remove</button>
+                </form>
+            </th:block>
+        </li>
+    </ul>
+    <nav class="pagination" th:if="${saved.totalPages() > 1}" th:attr="aria-label=#{saved.pagination}">
+        <a th:if="${saved.hasPrevious()}" th:href="@{/me/saved(page=${saved.page() - 1})}" th:text="#{games.page.prev}">Previous</a>
+        <span th:text="#{games.page.of(${saved.page() + 1}, ${saved.totalPages()})}">Page 1 of 1</span>
+        <a th:if="${saved.hasNext()}" th:href="@{/me/saved(page=${saved.page() + 1})}" th:text="#{games.page.next}">Next</a>
+    </nav>
+    <p><a th:href="@{/me}" th:text="#{me.back}">Back to my account</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

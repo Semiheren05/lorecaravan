@@ -105,3 +105,47 @@ a.button { display: inline-block; text-decoration: none; }
 .admin-cover { display: block; max-width: 12rem; border-radius: 6px; margin-bottom: 0.75rem; }
 .request-card, .request-info { border: 1px solid #c9ccd1; border-radius: 6px; padding: 0.75rem 1rem; margin: 1rem 0; }
 .main-nav a { white-space: nowrap; }
+
+/* Builds, recipes, engagement */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.game-header-compact h1 { margin-bottom: 0.25rem; }
+.game-header-compact h1 a { text-decoration: none; }
+.subnav { display: flex; gap: 1rem; margin: 0.75rem 0; }
+.subnav-link { text-decoration: none; padding: 0.25rem 0.5rem; border-radius: 4px; }
+.subnav-link:hover { background: var(--surface); }
+.subnav-active { font-weight: 700; background: var(--surface); color: var(--fg); }
+.badge { display: inline-block; padding: 0.05rem 0.6rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: var(--surface); color: var(--fg); border: 1px solid #c9ccd1; }
+.badge-warn { background: #fff4d6; color: #6b4600; border-color: #e0b84a; }
+.badge-danger { background: #fde8ea; color: #7a0014; border-color: #e08a96; }
+.card-list { list-style: none; margin: 1rem 0; padding: 0; display: grid; gap: 0.75rem; }
+.content-card { border: 1px solid #c9ccd1; border-radius: 6px; padding: 0.75rem 1rem; }
+.content-card-title { font-size: 1.1rem; margin: 0 0 0.25rem; display: inline-block; margin-right: 0.5rem; }
+.content-meta { color: var(--muted); margin: 0.25rem 0; font-size: 0.9rem; }
+.content-summary { font-size: 1.05rem; }
+.content-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
+.form-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 0.5rem; }
+.form-row input[type="text"] { flex: 1 1 8rem; padding: 0.4rem; font: inherit; border: 1px solid #6b7280; border-radius: 4px; min-width: 0; }
+.engage-box { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0; }
+.engage-box form { margin: 0; }
+.vote-group { display: flex; gap: 0.5rem; align-items: center; }
+.vote-score { font-weight: 700; min-width: 5rem; text-align: center; }
+.vote-active { background: #083a67; outline: 2px solid #b45309; }
+.comment-list { list-style: none; padding: 0; margin: 1rem 0; }
+.comment { border-top: 1px solid #c9ccd1; padding: 0.5rem 0; }
+.comment-replies { margin-left: 1.5rem; }
+.comment-meta { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.comment-deleted { color: var(--muted); font-style: italic; }
+.comment-actions { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-start; }
+.comment-actions details { margin: 0; }
+.markdown-body { overflow-wrap: anywhere; }
+.markdown-body pre { background: var(--surface); padding: 0.5rem; overflow-x: auto; }
+.markdown-body table { border-collapse: collapse; }
+.markdown-body th, .markdown-body td { border: 1px solid #c9ccd1; padding: 0.25rem 0.5rem; }
+.markdown-body blockquote { border-left: 4px solid #c9ccd1; margin-left: 0; padding-left: 1rem; color: var(--muted); }
+.markdown-preview { border: 1px dashed #6b7280; border-radius: 4px; padding: 0.5rem 1rem; margin-top: 0.5rem; }
+.saved-list { padding-left: 1.25rem; }
+
+/* Flash area for failed HTMX requests (filled through HX-Retarget) */
+.flash:empty { display: none; }
+.flash-error { margin: 0.5rem 0; padding: 0.75rem; border-radius: 4px; background: #fde8ea; color: #7a0014; }
+.saved-unavailable { color: #5b6068; font-style: italic; }

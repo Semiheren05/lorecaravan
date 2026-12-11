@@ -69,6 +69,10 @@ public interface GameRepository extends JpaRepository<Game, Long> {
             + "where g.id = :id and g.status = com.semiheren.lorecaravan.catalog.internal.entity.GameStatus.PUBLISHED")
     Optional<GameSummary> findPublishedSummaryById(@Param("id") Long id);
 
+    @Query("select new com.semiheren.lorecaravan.catalog.GameSummary(g.id, g.slug, g.name, g.mmorpg) from Game g "
+            + "where g.id in :ids and g.status = com.semiheren.lorecaravan.catalog.internal.entity.GameStatus.PUBLISHED")
+    List<GameSummary> findPublishedSummariesByIds(@Param("ids") Collection<Long> ids);
+
     /** Slug and name of a game (interface projection). */
     interface GameLink {
         String getSlug();

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Compact game header of the build pages. Needs "game" (GameHeader). -->
+<section class="game-header-compact" th:fragment="gameHeader">
+    <h1><a th:href="@{/games/{slug}(slug=${game.slug()})}" th:text="${game.name()}">Game</a></h1>
+    <p class="current-patch" th:if="${game.currentPatchVersion() != null}"
+       th:text="#{game.patch.current(${game.currentPatchVersion()}, ${#temporals.format(game.currentPatchDate(), 'yyyy-MM-dd')})}">Current patch</p>
+</section>
+
+<!-- Same tab bar as the game page. Needs "game". The builds tab is active on every page of this module. -->
+<nav class="tabs" th:fragment="tabs" th:attr="aria-label=#{game.tabs.label}">
+    <a class="tab" th:href="@{/games/{slug}(slug=${game.slug()})}" th:text="#{game.tab.overview}">Overview</a>
+    <a class="tab tab-active" aria-current="page" th:href="@{/games/{slug}/builds(slug=${game.slug()})}"
+       th:text="#{game.tab.builds}">Builds</a>
+    <a class="tab" th:href="@{/games/{slug}/wiki(slug=${game.slug()})}" th:text="#{game.tab.wiki}">Wiki</a>
+    <a class="tab" th:href="@{/games/{slug}/discussion(slug=${game.slug()})}" th:text="#{game.tab.discussion}">Discussion</a>
+    <a class="tab" th:href="@{/games/{slug}/similar(slug=${game.slug()})}" th:text="#{game.tab.similar}">Similar games</a>
+</nav>
+
+<!-- Builds | Recipes. Needs "game" and "section" ('builds' or 'recipes'). -->
+<nav class="subnav" th:fragment="subnav" th:attr="aria-label=#{build.subnav.label}">
+    <a th:if="${section == 'builds'}" class="subnav-link subnav-active" aria-current="page"
+       th:href="@{/games/{slug}/builds(slug=${game.slug()})}" th:text="#{build.subnav.builds}">Builds</a>
+    <a th:unless="${section == 'builds'}" class="subnav-link" th:href="@{/games/{slug}/builds(slug=${game.slug()})}"
+       th:attr="hx-get=@{/games/{slug}/builds(slug=${game.slug()})}" hx-target="#tab-content" hx-push-url="true"
+       th:text="#{build.subnav.builds}">Builds</a>
+    <a th:if="${section == 'recipes'}" class="subnav-link subnav-active" aria-current="page"
+       th:href="@{/games/{slug}/recipes(slug=${game.slug()})}" th:text="#{build.subnav.recipes}">Recipes</a>
+    <a th:unless="${section == 'recipes'}" class="subnav-link" th:href="@{/games/{slug}/recipes(slug=${game.slug()})}"
+       th:attr="hx-get=@{/games/{slug}/recipes(slug=${game.slug()})}" hx-target="#tab-content" hx-push-url="true"
+       th:text="#{build.subnav.recipes}">Recipes</a>
+</nav>
+
+<span th:fragment="badges(oldPatch, outdated)">
+    <span class="badge badge-warn" th:if="${oldPatch}" th:text="#{build.badge.oldpatch}">Old patch</span>
+    <span class="badge badge-danger" th:if="${outdated}" th:text="#{build.badge.outdated}">Outdated</span>
+</span>
+
+<!-- Form rows. Fields repeat with the same name; the server reads them in order. Blank rows are ignored. -->
+<div class="form-row" th:fragment="equipmentRow(slot, item, notes)">
+    <input type="text" name="equipSlot" maxlength="40" th:value="${slot}" th:attr="aria-label=#{build.equipment.slot}, placeholder=#{build.equipment.slot}">
+    <input type="text" name="equipItem" maxlength="80" th:value="${item}" th:attr="aria-label=#{build.equipment.item}, placeholder=#{build.equipment.item}">
+    <input type="text" name="equipNotes" maxlength="200" th:value="${notes}" th:attr="aria-label=#{build.notes}, placeholder=#{build.notes}">
+    <button type="button" class="button button-link" th:text="#{build.row.remove}"
+            hx-get="/hx/blank" hx-target="closest .form-row" hx-swap="outerHTML">Remove</button>
+</div>
+<div class="form-row" th:fragment="skillRow(name, level, notes)">
+    <input type="text" name="skillName" maxlength="60" th:value="${name}" th:attr="aria-label=#{build.skill.name}, placeholder=#{build.skill.name}">
+    <input type="text" name="skillLevel" maxlength="3" inputmode="numeric" th:value="${level}" th:attr="aria-label=#{build.skill.level}, placeholder=#{build.skill.level}">
+    <input type="text" name="skillNotes" maxlength="200" th:value="${notes}" th:attr="aria-label=#{build.notes}, placeholder=#{build.notes}">
+    <button type="button" class="button button-link" th:text="#{build.row.remove}"
+            hx-get="/hx/blank" hx-target="closest .form-row" hx-swap="outerHTML">Remove</button>
+</div>
+<div class="form-row" th:fragment="statRow(name, value)">
+    <input type="text" name="statName" maxlength="40" th:value="${name}" th:attr="aria-label=#{build.stat.name}, placeholder=#{build.stat.name}">
+    <input type="text" name="statValue" maxlength="20" th:value="${value}" th:attr="aria-label=#{build.stat.value}, placeholder=#{build.stat.value}">
+    <button type="button" class="button button-link" th:text="#{build.row.remove}"
+            hx-get="/hx/blank" hx-target="closest .form-row" hx-swap="outerHTML">Remove</button>
+</div>
+<div class="form-row" th:fragment="ingredientRow(name, qty)">
+    <input type="text" name="ingName" maxlength="80" th:value="${name}" th:attr="aria-label=#{recipe.ingredient.name}, placeholder=#{recipe.ingredient.name}">
+    <input type="text" name="ingQty" maxlength="6" inputmode="numeric" th:value="${qty}" th:attr="aria-label=#{recipe.ingredient.qty}, placeholder=#{recipe.ingredient.qty}">
+    <button type="button" class="button button-link" th:text="#{build.row.remove}"
+            hx-get="/hx/blank" hx-target="closest .form-row" hx-swap="outerHTML">Remove</button>
+</div>
+
+<!-- Markdown preview. previewHtml is sanitized Markdown output (th:utext is safe here). -->
+<div class="markdown-body markdown-preview" th:fragment="preview">
+    <p th:if="${previewHtml.isEmpty()}" class="field-hint" th:text="#{build.preview.empty}">Nothing to preview.</p>
+    <th:block th:utext="${previewHtml}"></th:block>
+</div>
+</body>
+</html>

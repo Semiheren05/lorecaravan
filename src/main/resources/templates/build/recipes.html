@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${game.name() + ' - ' + #messages.msg('build.subnav.recipes')})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{build/parts :: gameHeader}"></th:block>
+    <div id="tab-content">
+        <th:block th:fragment="tabContent">
+            <title th:if="${htmxFragment}"
+                   th:text="${game.name() + ' - ' + #messages.msg('build.subnav.recipes') + ' | ' + #messages.msg('site.name')}">Title</title>
+            <th:block th:replace="~{build/parts :: tabs}"></th:block>
+            <th:block th:replace="~{build/parts :: subnav}"></th:block>
+            <section class="tab-panel" th:with="baseUrl=@{/games/{slug}/recipes(slug=${game.slug()})}">
+                <p><a class="button" th:href="@{/games/{slug}/recipes/new(slug=${game.slug()})}" th:text="#{recipe.new}">New recipe</a></p>
+
+                <form class="filter-form" method="get" th:action="${baseUrl}" th:attr="hx-get=${baseUrl}"
+                      hx-target="#tab-content" hx-push-url="true">
+                    <div class="form-field">
+                        <label for="f-profession" th:text="#{recipe.filter.profession}">Profession</label>
+                        <select id="f-profession" name="profession">
+                            <option value="" th:text="#{games.filter.any}">Any</option>
+                            <option th:each="o : ${list.professions()}" th:value="${o.value()}" th:text="${o.label()}"
+                                    th:selected="${o.value() == list.professionFilter()}">Alchemy</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="f-patch" th:text="#{build.filter.patch}">Patch</label>
+                        <select id="f-patch" name="patch">
+                            <option value="" th:text="#{games.filter.any}">Any</option>
+                            <option th:each="o : ${list.patches()}" th:value="${o.value()}" th:text="${o.label()}"
+                                    th:selected="${o.value() == list.patchFilter()}">1.0</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label><input type="checkbox" name="current" value="true" th:checked="${list.currentOnly()}">
+                            <span th:text="#{build.filter.current}">Current patch only</span></label>
+                    </div>
+                    <div class="form-field">
+                        <label for="f-sort" th:text="#{games.filter.sort}">Sort by</label>
+                        <select id="f-sort" name="sort">
+                            <option value="top" th:text="#{build.sort.top}" th:selected="${'top' == list.sort()}">Top</option>
+                            <option value="new" th:text="#{build.sort.new}" th:selected="${'new' == list.sort()}">Newest</option>
+                            <option value="trending" th:text="#{build.sort.trending}" th:selected="${'trending' == list.sort()}">Trending</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="button" th:text="#{games.filter.apply}">Apply filters</button>
+                </form>
+
+                <p th:if="${list.page().items().isEmpty()}" th:text="#{recipe.empty}">No recipes found.</p>
+                <ul class="card-list" th:unless="${list.page().items().isEmpty()}">
+                    <li class="content-card" th:each="r : ${list.page().items()}">
+                        <h2 class="content-card-title"><a th:href="@{${r.url()}}" th:text="${r.itemName()}">Item</a></h2>
+                        <th:block th:replace="~{build/parts :: badges(${r.oldPatch()}, false)}"></th:block>
+                        <p class="content-meta">
+                            <span th:text="${r.profession()}">Profession</span> ·
+                            <span th:if="${r.requiredLevel() != null}" th:text="#{recipe.level.short(${r.requiredLevel()})}">Level 1</span>
+                            <span th:if="${r.requiredLevel() != null}">·</span>
+                            <span th:text="#{build.patch.label(${r.patchVersion()})}">Patch</span> ·
+                            <span th:text="#{engage.score(${r.score()})}">Score: 0</span> ·
+                            <span th:text="${r.authorName() != null} ? #{build.by(${r.authorName()})} : #{build.by.unknown}">By</span>
+                        </p>
+                    </li>
+                </ul>
+
+                <nav class="pagination" th:if="${list.page().totalPages() > 1}" th:attr="aria-label=#{build.pagination}">
+                    <a th:if="${list.page().hasPrevious()}"
+                       th:with="u=@{/games/{slug}/recipes(slug=${game.slug()},profession=${list.professionFilter()},patch=${list.patchFilter()},current=${list.currentOnly() ? 'true' : null},sort=${list.sort()},page=${list.page().page() - 1})}"
+                       th:href="${u}" th:attr="hx-get=${u}" hx-target="#tab-content" hx-push-url="true"
+                       th:text="#{games.page.prev}">Previous</a>
+                    <span th:text="#{games.page.of(${list.page().page() + 1}, ${list.page().totalPages()})}">Page 1 of 1</span>
+                    <a th:if="${list.page().hasNext()}"
+                       th:with="u=@{/games/{slug}/recipes(slug=${game.slug()},profession=${list.professionFilter()},patch=${list.patchFilter()},current=${list.currentOnly() ? 'true' : null},sort=${list.sort()},page=${list.page().page() + 1})}"
+                       th:href="${u}" th:attr="hx-get=${u}" hx-target="#tab-content" hx-push-url="true"
+                       th:text="#{games.page.next}">Next</a>
+                </nav>
+            </section>
+        </th:block>
+    </div>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

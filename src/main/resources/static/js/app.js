@@ -6,3 +6,13 @@ document.addEventListener('htmx:configRequest', function (event) {
         event.detail.headers[header.content] = token.content;
     }
 });
+
+// HTMX 2 does not swap 4xx responses. Errors that the server routed to the flash area (HX-Retarget: #flash)
+// are shown anyway.
+document.addEventListener('htmx:beforeSwap', function (event) {
+    var xhr = event.detail.xhr;
+    if (xhr && xhr.status >= 400 && xhr.status < 500 && xhr.getResponseHeader('HX-Retarget') === '#flash') {
+        event.detail.shouldSwap = true;
+        event.detail.isError = false;
+    }
+});

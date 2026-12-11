@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Needs "messageKey". Swapped into #flash by HTMX (HX-Retarget) when an HTMX request fails. -->
+<p th:fragment="error" class="flash-error" role="alert" th:text="#{${messageKey}}">Something went wrong.</p>
+</body>
+</html>

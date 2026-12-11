@@ -5,6 +5,7 @@
 <header th:replace="~{layout :: header}"></header>
 <main id="main" class="container">
     <h1 th:text="#{admin.patches.heading(${game.name()})}">Patches</h1>
+    <p class="form-error" role="alert" th:if="${inUse}" th:text="#{admin.patches.inuse}">In use</p>
     <p th:if="${patches.isEmpty()}" th:text="#{admin.patches.empty}">No patches yet.</p>
     <table class="data-table" th:unless="${patches.isEmpty()}">
         <thead>

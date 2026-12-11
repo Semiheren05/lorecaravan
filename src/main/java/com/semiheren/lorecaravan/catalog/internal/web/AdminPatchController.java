@@ -2,6 +2,7 @@ package com.semiheren.lorecaravan.catalog.internal.web;
 
 import jakarta.validation.Valid;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -54,8 +55,15 @@ public class AdminPatchController {
     }
 
     @PostMapping("/admin/games/{id}/patches/{patchId}/delete")
-    public String delete(@PathVariable long id, @PathVariable long patchId) {
-        patchService.delete(id, patchId);
+    public String delete(@PathVariable long id, @PathVariable long patchId, Model model) {
+        try {
+            patchService.delete(id, patchId);
+        } catch (DataIntegrityViolationException e) {
+            // Builds or recipes reference the patch (the transaction was rolled back by the service proxy).
+            model.addAttribute("form", new PatchForm("", "", null));
+            model.addAttribute("inUse", true);
+            return view(id, model);
+        }
         return "redirect:/admin/games/" + id + "/patches";
     }
 

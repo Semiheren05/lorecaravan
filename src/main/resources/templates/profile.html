@@ -10,6 +10,12 @@
         <dt th:text="#{me.joined}">Member since</dt>
         <dd th:text="${#temporals.format(profile.createdAt(), 'yyyy-MM-dd', 'UTC')}">date</dd>
     </dl>
+    <section aria-labelledby="builds-heading">
+        <h2 id="builds-heading" th:text="#{profile.builds.title}">Builds</h2>
+        <div id="profile-builds" th:attr="hx-get=@{/u/{name}/builds(name=${profile.username()})}" hx-trigger="load" hx-swap="innerHTML">
+            <noscript><a th:href="@{/u/{name}/builds(name=${profile.username()})}" th:text="#{profile.builds.link}">Show builds</a></noscript>
+        </div>
+    </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>
