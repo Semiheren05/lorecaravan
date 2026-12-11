@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.admin.users})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{admin.users.heading}">Users and roles</h1>
+    <p class="form-success" role="status" th:if="${saved}" th:text="#{admin.users.saved}">Saved.</p>
+    <p class="field-hint" th:text="#{admin.users.hint}">Hint</p>
+    <form class="filter-form" th:action="@{/admin/users}" method="get">
+        <div class="form-field">
+            <label for="q" th:text="#{admin.users.search}">Search</label>
+            <input id="q" name="q" type="text" th:value="${users.query()}" maxlength="100">
+        </div>
+        <button type="submit" class="button" th:text="#{admin.games.search.submit}">Search</button>
+    </form>
+    <p th:if="${users.items().isEmpty()}" th:text="#{admin.users.empty}">No users found.</p>
+    <table class="data-table" th:unless="${users.items().isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{admin.users.username}">User name</th>
+            <th scope="col" th:text="#{admin.users.email}">Email</th>
+            <th scope="col" th:text="#{admin.users.reputation}">Reputation</th>
+            <th scope="col" th:text="#{admin.users.status}">Status</th>
+            <th scope="col" th:text="#{admin.users.roles}">Roles</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="u : ${users.items()}">
+            <td><a th:href="@{/u/{name}(name=${u.username()})}" th:text="${u.username()}">user</a></td>
+            <td th:text="${u.email()}">mail</td>
+            <td th:text="${u.reputation()}">0</td>
+            <td th:text="${u.status()}">ACTIVE</td>
+            <td>
+                <span th:text="${#strings.listJoin(u.roles(), ', ')}">USER</span>
+                <th:block th:if="${!u.self()}">
+                    <form class="inline-form" th:each="role : ${roles}" method="post"
+                          th:action="@{/admin/users/{id}/roles(id=${u.id()})}">
+                        <input type="hidden" name="role" th:value="${role}">
+                        <input type="hidden" name="action" th:value="${u.hasRole(role) ? 'revoke' : 'grant'}">
+                        <input type="hidden" name="q" th:value="${users.query()}">
+                        <input type="hidden" name="page" th:value="${users.page()}">
+                        <button type="submit" class="button button-link"
+                                th:text="${u.hasRole(role)} ? #{admin.users.revoke(${role})} : #{admin.users.grant(${role})}">Grant</button>
+                    </form>
+                </th:block>
+                <span class="field-hint" th:if="${u.self()}" th:text="#{admin.users.self}">You cannot change your own roles.</span>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <nav class="pagination" th:if="${users.totalPages() > 1}" th:attr="aria-label=#{games.pagination}">
+        <a th:if="${users.hasPrevious()}" rel="prev" th:href="@{/admin/users(q=${users.query().isEmpty() ? null : users.query()},page=${users.page() - 1})}" th:text="#{games.page.prev}">Previous</a>
+        <span th:text="#{games.page.of(${users.page() + 1}, ${users.totalPages()})}">Page 1 of 2</span>
+        <a th:if="${users.hasNext()}" rel="next" th:href="@{/admin/users(q=${users.query().isEmpty() ? null : users.query()},page=${users.page() + 1})}" th:text="#{games.page.next}">Next</a>
+    </nav>
+    <p><a th:href="@{/admin}" th:text="#{admin.back}">Back to admin</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

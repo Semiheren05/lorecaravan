@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${#messages.msg('wiki.history.title', history.pageTitle())})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{wiki/parts :: gameHeader}"></th:block>
+    <th:block th:replace="~{wiki/parts :: tabs}"></th:block>
+    <section class="tab-panel" th:with="pageUrl=@{/games/{slug}/wiki/{page}(slug=${game.slug()},page=${history.pageSlug()})}">
+        <th:block th:replace="~{wiki/parts :: notice}"></th:block>
+        <h2 th:text="#{wiki.history.heading(${history.pageTitle()})}">History</h2>
+        <form method="get" th:action="${pageUrl + '/diff'}">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th scope="col" th:text="#{wiki.history.from}">From</th>
+                    <th scope="col" th:text="#{wiki.history.to}">To</th>
+                    <th scope="col" th:text="#{wiki.history.revision}">Revision</th>
+                    <th scope="col" th:text="#{wiki.history.author}">Author</th>
+                    <th scope="col" th:text="#{wiki.history.summary}">Summary</th>
+                    <th scope="col" th:text="#{wiki.history.actions}">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="r, it : ${history.items().items()}">
+                    <td><input type="radio" name="from" th:value="${r.id()}" th:attr="aria-label=#{wiki.history.from.label(${r.id()})}"></td>
+                    <td><input type="radio" name="to" th:value="${r.id()}" th:checked="${it.first}" th:attr="aria-label=#{wiki.history.to.label(${r.id()})}"></td>
+                    <td>
+                        <a th:href="${pageUrl + '/revisions/' + r.id()}" th:text="${'#' + r.id() + ' · ' + #temporals.format(r.createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">#1</a>
+                        <span class="badge" th:if="${r.current()}" th:text="#{wiki.history.current}">Current</span>
+                        <span class="badge badge-warn" th:if="${r.status() != 'APPROVED'}" th:text="#{${'wiki.status.' + r.status()}}">Pending</span>
+                    </td>
+                    <td th:text="${r.author() != null} ? ${r.author()} : '-'">user</td>
+                    <td th:text="${r.summary() != null} ? ${r.summary()} : ''">summary</td>
+                    <td>
+                        <a th:href="${pageUrl + '/revisions/' + r.id()}" th:text="#{wiki.history.view}">view</a>
+                        <a th:if="${r.previousId() != null}" th:href="@{${pageUrl + '/diff'}(from=${r.previousId()},to=${r.id()})}" th:text="#{wiki.history.diffprev}">diff with previous</a>
+                        <button th:if="${r.canRevert()}" type="submit" class="button button-link" th:attr="form=${'revert-' + r.id()}"
+                                th:text="#{wiki.history.revert}">revert</button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+            <button type="submit" class="button button-secondary" th:text="#{wiki.history.compare}">Compare selected revisions</button>
+        </form>
+        <form th:each="r : ${history.items().items()}" th:if="${r.canRevert()}" th:id="${'revert-' + r.id()}" method="post" th:action="${pageUrl + '/revert/' + r.id()}"></form>
+        <nav class="pagination" th:if="${history.items().totalPages() > 1}" th:attr="aria-label=#{wiki.pagination}">
+            <a th:if="${history.items().hasPrevious()}" rel="prev" th:href="${pageUrl + '/history?page=' + (history.items().page() - 1)}" th:text="#{games.page.prev}">Previous</a>
+            <span th:text="#{games.page.of(${history.items().page() + 1}, ${history.items().totalPages()})}">Page 1 of 1</span>
+            <a th:if="${history.items().hasNext()}" rel="next" th:href="${pageUrl + '/history?page=' + (history.items().page() + 1)}" th:text="#{games.page.next}">Next</a>
+        </nav>
+        <p><a th:href="${pageUrl}" th:text="#{wiki.history.back}">Back to the page</a></p>
+        <th:block th:replace="~{wiki/parts :: licenseNote}"></th:block>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

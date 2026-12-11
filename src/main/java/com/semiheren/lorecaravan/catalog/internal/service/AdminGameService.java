@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
@@ -38,6 +37,7 @@ import com.semiheren.lorecaravan.catalog.internal.repository.GameRequestReposito
 import com.semiheren.lorecaravan.catalog.internal.repository.GenreRepository;
 import com.semiheren.lorecaravan.catalog.internal.repository.PlatformRepository;
 import com.semiheren.lorecaravan.catalog.internal.repository.TagRepository;
+import com.semiheren.lorecaravan.shared.text.SearchText;
 import com.semiheren.lorecaravan.shared.error.NotFoundException;
 import com.semiheren.lorecaravan.shared.media.MediaService;
 import com.semiheren.lorecaravan.shared.media.StoredMedia;
@@ -82,9 +82,8 @@ public class AdminGameService {
 
     @Transactional(readOnly = true)
     public PageResponse<AdminGameRow> list(String query, int page) {
-        String needle = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
-        String escaped = needle.replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        Page<AdminGameRow> rows = gameRepository.searchForAdmin("%" + escaped + "%",
+        String pattern = SearchText.likePattern(SearchText.clean(query));
+        Page<AdminGameRow> rows = gameRepository.searchForAdmin(pattern,
                 PageRequest.of(Math.min(Math.max(0, page), GameQueryService.MAX_PAGE), PAGE_SIZE,
                         Sort.by(Sort.Order.asc("name").ignoreCase(), Sort.Order.asc("id"))));
         return new PageResponse<>(rows.getContent(), rows.getNumber(), rows.getTotalPages(), rows.getTotalElements());

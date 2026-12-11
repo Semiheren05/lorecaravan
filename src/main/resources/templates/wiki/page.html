@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${wikiPage.title() + ' - ' + game.name()})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{wiki/parts :: gameHeader}"></th:block>
+    <th:block th:replace="~{wiki/parts :: tabs}"></th:block>
+    <article class="tab-panel wiki-page" th:with="pageUrl=@{/games/{slug}/wiki/{page}(slug=${game.slug()},page=${wikiPage.slug()})}">
+        <th:block th:replace="~{wiki/parts :: notice}"></th:block>
+        <p class="form-error" role="status" th:if="${wikiPage.awaitingReview()}" th:text="#{wiki.page.awaiting}">Awaiting review.</p>
+        <p class="form-success" role="status" th:if="${wikiPage.hasPendingEdit()}">
+            <span th:text="#{wiki.page.pendingedit}">Your edit is waiting for review.</span>
+            <a th:href="${pageUrl + '/edit'}" th:text="#{wiki.page.pendingedit.link}">Change it</a>
+        </p>
+        <h2 class="wiki-title"><span th:text="${wikiPage.title()}">Title</span>
+            <span class="badge badge-warn" th:if="${wikiPage.locked()}" th:text="#{wiki.badge.locked}">Locked</span></h2>
+        <nav class="subnav" th:attr="aria-label=#{wiki.page.nav}">
+            <a class="subnav-link subnav-active" aria-current="page" th:href="${pageUrl}" th:text="#{wiki.nav.read}">Read</a>
+            <a class="subnav-link" th:if="${wikiPage.canEdit()}" th:href="${pageUrl + '/edit'}" th:text="#{wiki.nav.edit}">Edit</a>
+            <span class="subnav-link" th:unless="${wikiPage.canEdit()}" th:text="#{wiki.page.locked.hint}">Locked</span>
+            <a class="subnav-link" th:unless="${wikiPage.awaitingReview()}" th:href="${pageUrl + '/history'}" th:text="#{wiki.nav.history}">History</a>
+        </nav>
+        <div class="markdown-body wiki-content" th:utext="${wikiPage.html()}"></div>
+        <section th:if="${!wikiPage.categories().isEmpty()}" aria-labelledby="page-categories">
+            <h3 id="page-categories" th:text="#{wiki.categories}">Categories</h3>
+            <ul class="tag-list">
+                <li th:each="c : ${wikiPage.categories()}">
+                    <a th:href="@{/games/{slug}/wiki/category/{cat}(slug=${game.slug()},cat=${c.slug()})}" th:text="${c.name()}">Category</a>
+                </li>
+            </ul>
+        </section>
+        <p class="content-meta">
+            <span th:text="#{wiki.page.lastedit(${wikiPage.lastEditor() != null ? wikiPage.lastEditor() : '-'}, ${#temporals.format(wikiPage.lastEditedAt(), 'yyyy-MM-dd HH:mm', 'UTC')})}">Last edited</span>
+        </p>
+        <div class="content-actions" th:if="${wikiPage.canModerate() and !wikiPage.awaitingReview()}">
+            <form th:if="${!wikiPage.locked()}" method="post" th:action="${pageUrl + '/lock'}">
+                <button type="submit" class="button button-secondary" th:text="#{wiki.lock}">Lock</button>
+            </form>
+            <form th:if="${wikiPage.locked()}" method="post" th:action="${pageUrl + '/unlock'}">
+                <button type="submit" class="button button-secondary" th:text="#{wiki.unlock}">Unlock</button>
+            </form>
+            <form method="post" th:action="${pageUrl + '/delete'}">
+                <button type="submit" class="button button-secondary" th:text="#{wiki.delete}">Delete</button>
+            </form>
+        </div>
+        <th:block th:replace="~{wiki/parts :: licenseNote}"></th:block>
+        <p><a th:href="@{/games/{slug}/wiki(slug=${game.slug()})}" th:text="#{wiki.back}">Back to the wiki</a></p>
+    </article>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

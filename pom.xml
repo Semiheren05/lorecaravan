@@ -23,6 +23,7 @@
         <htmx.version>2.0.11</htmx.version>
         <commonmark.version>0.24.0</commonmark.version>
         <owasp-sanitizer.version>20240325.1</owasp-sanitizer.version>
+        <java-diff-utils.version>4.12</java-diff-utils.version>
     </properties>
 
     <dependencyManagement>
@@ -133,6 +134,12 @@
             <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
             <artifactId>owasp-java-html-sanitizer</artifactId>
             <version>${owasp-sanitizer.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.github.java-diff-utils</groupId>
+            <artifactId>java-diff-utils</artifactId>
+            <version>${java-diff-utils.version}</version>
         </dependency>
 
         <!-- Test -->

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.wiki.queue})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{wiki.queue.heading}">Wiki approval queue</h1>
+    <th:block th:replace="~{wiki/parts :: notice}"></th:block>
+    <form class="filter-form" method="get" th:action="@{/wiki/queue}">
+        <div class="form-field">
+            <label for="q-game" th:text="#{wiki.queue.game}">Game</label>
+            <select id="q-game" name="game">
+                <option value="" th:text="#{games.filter.any}">Any</option>
+                <option th:each="g : ${queue.games()}" th:value="${g.slug()}" th:text="${g.name()}"
+                        th:selected="${g.slug() == queue.gameFilter()}">Game</option>
+            </select>
+        </div>
+        <button type="submit" class="button" th:text="#{games.filter.apply}">Apply filters</button>
+    </form>
+    <p th:if="${queue.items().items().isEmpty()}" th:text="#{wiki.queue.empty}">Nothing to review.</p>
+    <table class="data-table" th:unless="${queue.items().items().isEmpty()}">
+        <thead>
+        <tr>
+            <th scope="col" th:text="#{wiki.queue.game}">Game</th>
+            <th scope="col" th:text="#{wiki.queue.page}">Page</th>
+            <th scope="col" th:text="#{wiki.history.author}">Author</th>
+            <th scope="col" th:text="#{wiki.history.summary}">Summary</th>
+            <th scope="col" th:text="#{wiki.queue.date}">Submitted</th>
+            <th scope="col" th:text="#{admin.games.actions}">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="i : ${queue.items().items()}">
+            <td th:text="${i.gameName()}">Game</td>
+            <td>
+                <span th:text="${i.pageTitle()}">Page</span>
+                <span class="badge" th:if="${i.newPage()}" th:text="#{wiki.queue.newpage}">New page</span>
+            </td>
+            <td th:text="${i.author() != null} ? ${i.author()} : '-'">user</td>
+            <td th:text="${i.summary() != null} ? ${i.summary()} : ''">summary</td>
+            <td th:text="${#temporals.format(i.createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">date</td>
+            <td><a th:href="@{/wiki/queue/{id}(id=${i.id()})}" th:text="#{wiki.queue.review}">Review</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <nav class="pagination" th:if="${queue.items().totalPages() > 1}" th:attr="aria-label=#{wiki.pagination}">
+        <a th:if="${queue.items().hasPrevious()}" rel="prev"
+           th:href="@{/wiki/queue(game=${queue.gameFilter().isEmpty() ? null : queue.gameFilter()},page=${queue.items().page() - 1})}"
+           th:text="#{games.page.prev}">Previous</a>
+        <span th:text="#{games.page.of(${queue.items().page() + 1}, ${queue.items().totalPages()})}">Page 1 of 1</span>
+        <a th:if="${queue.items().hasNext()}" rel="next"
+           th:href="@{/wiki/queue(game=${queue.gameFilter().isEmpty() ? null : queue.gameFilter()},page=${queue.items().page() + 1})}"
+           th:text="#{games.page.next}">Next</a>
+    </nav>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

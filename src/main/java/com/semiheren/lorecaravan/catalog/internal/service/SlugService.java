@@ -1,12 +1,11 @@
 package com.semiheren.lorecaravan.catalog.internal.service;
 
-import java.text.Normalizer;
-import java.util.Locale;
 import java.util.Set;
 
 import org.springframework.stereotype.Component;
 
 import com.semiheren.lorecaravan.catalog.internal.repository.GameRepository;
+import com.semiheren.lorecaravan.shared.text.Slugify;
 
 /** Slug generation: NFD, accents stripped, lower case, only [a-z0-9-]. Game slugs are unique (-2, -3 ...). */
 @Component
@@ -25,17 +24,7 @@ public class SlugService {
     }
 
     public static String slugify(String input, int maxLength) {
-        if (input == null) {
-            return "";
-        }
-        String text = input.replace('ı', 'i').replace('İ', 'I').replace('ł', 'l').replace('Ł', 'L')
-                .replace('ø', 'o').replace('Ø', 'O').replace('đ', 'd').replace('Đ', 'D').replace("ß", "ss");
-        text = Normalizer.normalize(text, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
-        text = text.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
-        if (text.length() > maxLength) {
-            text = text.substring(0, maxLength).replaceAll("-+$", "");
-        }
-        return text;
+        return Slugify.slugify(input, maxLength);
     }
 
     public static boolean isReserved(String slug) {

@@ -36,7 +36,9 @@ public class SecurityConfig {
 
     private static final String[] CATALOG_PUBLIC_GET_PATHS = {
             "/games", "/games/*", "/games/*/builds", "/games/*/builds/*", "/games/*/recipes", "/games/*/recipes/*",
-            "/games/*/wiki", "/games/*/discussion", "/games/*/similar", "/engage/*/*/comments",
+            "/games/*/wiki", "/games/*/wiki/*", "/games/*/wiki/category/*", "/games/*/wiki/*/history",
+            "/games/*/wiki/*/revisions/*", "/games/*/wiki/*/diff",
+            "/games/*/discussion", "/games/*/similar", "/engage/*/*/comments",
             "/media/*"
     };
 
@@ -67,10 +69,11 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> {
                     auth.requestMatchers(PUBLIC_PATHS).permitAll();
                     auth.requestMatchers("/admin/**").hasRole("ADMIN");
+                    auth.requestMatchers("/wiki/queue", "/wiki/queue/**").hasAnyRole("EDITOR", "MODERATOR", "ADMIN");
                     // catalog: member-only pages first, then the public read-only pages
                     auth.requestMatchers("/games/request", "/games/request/**", "/games/requests/**",
                             "/games/*/follow", "/games/*/unfollow",
-                            "/games/*/builds/new", "/games/*/recipes/new").authenticated();
+                            "/games/*/builds/new", "/games/*/recipes/new", "/games/*/wiki/new").authenticated();
                     auth.requestMatchers(HttpMethod.GET, CATALOG_PUBLIC_GET_PATHS).permitAll();
                     if (swaggerEnabled) {
                         auth.requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll();

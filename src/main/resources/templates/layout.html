@@ -26,6 +26,7 @@
                 <a th:href="@{/register}" th:text="#{nav.signup}">Sign up</a>
             </span>
             <span class="nav-account" th:if="${currentUser != null}">
+                <a th:if="${currentUser.hasRole('EDITOR') or currentUser.hasRole('MODERATOR') or currentUser.hasRole('ADMIN')}" th:href="@{/wiki/queue}" th:text="#{nav.wiki.queue}">Wiki queue</a>
                 <a th:if="${currentUser.hasRole('ADMIN')}" th:href="@{/admin}" th:text="#{nav.admin}">Admin</a>
                 <a th:href="@{/me}" th:text="${currentUser.username()}">user</a>
                 <form th:action="@{/logout}" method="post" class="inline-form">

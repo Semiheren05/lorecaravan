@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${#messages.msg('wiki.diff.title', compare.pageTitle())})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{wiki/parts :: gameHeader}"></th:block>
+    <th:block th:replace="~{wiki/parts :: tabs}"></th:block>
+    <section class="tab-panel" th:with="pageUrl=@{/games/{slug}/wiki/{page}(slug=${game.slug()},page=${compare.pageSlug()})}">
+        <h2 th:text="#{wiki.diff.heading(${compare.pageTitle()})}">Differences</h2>
+        <dl class="account-details">
+            <dt th:text="#{wiki.diff.before}">Before</dt>
+            <dd>
+                <a th:href="${pageUrl + '/revisions/' + compare.from().id()}" th:text="${'#' + compare.from().id()}">#1</a>
+                <span th:text="${compare.from().title() + ' · ' + (compare.from().author() != null ? compare.from().author() : '-') + ' · ' + #temporals.format(compare.from().createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">meta</span>
+            </dd>
+            <dt th:text="#{wiki.diff.after}">After</dt>
+            <dd>
+                <a th:href="${pageUrl + '/revisions/' + compare.to().id()}" th:text="${'#' + compare.to().id()}">#2</a>
+                <span th:text="${compare.to().title() + ' · ' + (compare.to().author() != null ? compare.to().author() : '-') + ' · ' + #temporals.format(compare.to().createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">meta</span>
+            </dd>
+        </dl>
+        <th:block th:replace="~{wiki/parts :: diffTable(${compare.diff()})}"></th:block>
+        <p>
+            <a th:href="${pageUrl + '/history'}" th:text="#{wiki.nav.history}">History</a> ·
+            <a th:href="${pageUrl}" th:text="#{wiki.history.back}">Back to the page</a>
+        </p>
+        <th:block th:replace="~{wiki/parts :: licenseNote}"></th:block>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

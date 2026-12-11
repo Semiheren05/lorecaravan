@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${editing} ? #{wiki.edit.title} : #{wiki.new.title})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{wiki/parts :: gameHeader}"></th:block>
+    <th:block th:replace="~{wiki/parts :: tabs}"></th:block>
+    <h2 th:text="${editing} ? #{wiki.edit.heading(${view.pageTitle()})} : #{wiki.new.title}">New page</h2>
+    <p class="form-success" role="status" th:if="${view.ownPending()}" th:text="#{wiki.form.ownpending}">You are changing your pending edit.</p>
+    <p class="field-hint" th:unless="${view.reviewer()}" th:text="#{wiki.form.review.hint}">Your edit will be reviewed before it appears.</p>
+    <p class="field-hint" th:if="${view.reviewer()}" th:text="#{wiki.form.publish.hint}">Your edit is published right away.</p>
+    <form class="form-card form-wide" method="post" novalidate th:action="@{${formAction}}">
+        <input type="hidden" name="baseRevisionId" th:value="${form.baseRevisionId}">
+        <th:block th:replace="~{fragments/forms :: errors('form.baseRevisionId')}"></th:block>
+        <div class="form-field">
+            <label for="title" th:text="#{wiki.field.title}">Title</label>
+            <input id="title" name="title" type="text" th:value="${form.title}" maxlength="160" required>
+            <p class="field-hint" th:if="${editing}" th:text="#{wiki.field.title.hint}">Changing the title does not change the address of the page.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.title')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label for="contentMd" th:text="#{wiki.field.content}">Content</label>
+            <textarea id="contentMd" name="contentMd" rows="22" maxlength="100000" required th:text="${form.contentMd}"></textarea>
+            <p class="field-hint" th:text="#{wiki.field.content.hint}">Markdown is supported. Link pages with [[Page title]], add categories with [[Category:Name]].</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.contentMd')}"></th:block>
+            <button type="button" class="button button-secondary" th:text="#{build.preview}"
+                    th:attr="hx-post=@{/games/{slug}/wiki/preview(slug=${game.slug()})}" hx-include="#contentMd"
+                    hx-target="#wiki-preview" hx-swap="innerHTML">Preview</button>
+            <div id="wiki-preview" aria-live="polite"></div>
+        </div>
+        <div class="form-field">
+            <label for="summary" th:text="#{wiki.field.summary}">Edit summary</label>
+            <input id="summary" name="summary" type="text" th:value="${form.summary}" maxlength="200">
+            <p class="field-hint" th:text="#{wiki.field.summary.hint}">Briefly describe what you changed.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.summary')}"></th:block>
+        </div>
+        <div class="form-field">
+            <label>
+                <input type="checkbox" name="licenseAccepted" value="true" th:checked="${form.licenseAccepted}">
+                <span th:text="#{wiki.field.license}">I wrote this myself or it is compatible with CC BY-SA 4.0; it is not copied from another wiki.</span>
+            </label>
+            <p class="field-hint" th:text="#{wiki.field.license.hint}">Your contribution is published under CC BY-SA 4.0. Text copied from other wikis is rejected.</p>
+            <th:block th:replace="~{fragments/forms :: errors('form.licenseAccepted')}"></th:block>
+        </div>
+        <button type="submit" class="button" th:text="#{build.save}">Save</button>
+    </form>
+    <p>
+        <a th:if="${editing}" th:href="@{/games/{slug}/wiki/{page}(slug=${game.slug()},page=${view.pageSlug()})}" th:text="#{wiki.cancel}">Cancel</a>
+        <a th:unless="${editing}" th:href="@{/games/{slug}/wiki(slug=${game.slug()})}" th:text="#{wiki.cancel}">Cancel</a>
+    </p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

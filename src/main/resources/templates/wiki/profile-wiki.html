@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.profile.wiki})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{profile.wiki.heading(${contrib.username()})}">Wiki</h1>
+    <!-- Also returned alone to the HTMX request embedded in the public profile. -->
+    <th:block th:fragment="list">
+        <p th:if="${contrib.items().isEmpty()}" th:text="#{profile.wiki.empty}">No wiki edits yet.</p>
+        <p th:unless="${contrib.items().isEmpty()}" th:text="#{profile.wiki.total(${contrib.total()})}">Approved edits: 0</p>
+        <ul class="saved-list" th:unless="${contrib.items().isEmpty()}">
+            <li th:each="p : ${contrib.items()}">
+                <a th:href="@{${p.url()}}" th:text="${p.title()}">Title</a>
+                <span class="content-meta" th:text="${p.gameName()}">game</span>
+            </li>
+        </ul>
+    </th:block>
+    <p><a th:href="@{/u/{name}(name=${contrib.username()})}" th:text="#{profile.back}">Back to the profile</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

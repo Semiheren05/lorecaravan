@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=#{site.title.wiki.review})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <h1 th:text="#{wiki.review.heading(${review.pageTitle()}, ${game.name()})}">Review</h1>
+    <dl class="account-details">
+        <dt th:text="#{wiki.history.author}">Author</dt>
+        <dd th:text="${review.author() != null} ? ${review.author()} : '-'">user</dd>
+        <dt th:text="#{wiki.history.summary}">Summary</dt>
+        <dd th:text="${review.summary() != null} ? ${review.summary()} : '-'">summary</dd>
+        <dt th:text="#{wiki.queue.date}">Submitted</dt>
+        <dd th:text="${#temporals.format(review.createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')}">date</dd>
+        <dt th:text="#{wiki.review.status}">Status</dt>
+        <dd th:text="#{${'wiki.status.' + review.status()}}">Pending</dd>
+        <dt th:if="${review.newTitle() != review.pageTitle()}" th:text="#{wiki.review.newtitle}">Proposed title</dt>
+        <dd th:if="${review.newTitle() != review.pageTitle()}" th:text="${review.newTitle()}">Title</dd>
+    </dl>
+    <p class="badge" th:if="${review.newPage()}" th:text="#{wiki.queue.newpage}">New page</p>
+    <p class="form-error" role="alert" th:if="${review.pageChanged()}" th:text="#{wiki.review.changed}">The page changed since this edit was made.</p>
+    <p class="form-error" role="alert" th:if="${review.status() != 'PENDING'}" th:text="#{wiki.review.decided}">Already reviewed.</p>
+    <p th:if="${review.reviewNote() != null}" th:text="${review.reviewNote()}">Note</p>
+
+    <section aria-labelledby="rev-diff-base">
+        <h2 id="rev-diff-base" th:text="${review.newPage()} ? #{wiki.review.diff.new} : #{wiki.review.diff.base}">Changes</h2>
+        <th:block th:replace="~{wiki/parts :: diffTable(${review.diffToBase()})}"></th:block>
+    </section>
+    <section aria-labelledby="rev-diff-current" th:if="${review.diffToCurrent() != null}">
+        <h2 id="rev-diff-current" th:text="#{wiki.review.diff.current}">Compared with the current page</h2>
+        <th:block th:replace="~{wiki/parts :: diffTable(${review.diffToCurrent()})}"></th:block>
+    </section>
+    <section aria-labelledby="rev-render">
+        <h2 id="rev-render" th:text="#{wiki.review.render}">Rendered proposal</h2>
+        <div class="markdown-body wiki-content" th:utext="${review.html()}"></div>
+    </section>
+
+    <section th:if="${review.canDecide()}" aria-labelledby="rev-decision">
+        <h2 id="rev-decision" th:text="#{wiki.review.decision}">Decision</h2>
+        <form method="post" th:action="@{/wiki/queue/{id}/approve(id=${review.revisionId()})}">
+            <input type="hidden" name="version" th:value="${review.version()}">
+            <button type="submit" class="button" th:text="#{wiki.review.approve}">Approve</button>
+        </form>
+        <form class="form-card" method="post" th:action="@{/wiki/queue/{id}/reject(id=${review.revisionId()})}">
+            <input type="hidden" name="version" th:value="${review.version()}">
+            <p class="form-error" role="alert" th:if="${rejectError}" th:text="#{wiki.review.reject.error}">Choose a reason.</p>
+            <div class="form-field">
+                <label for="rejectReason" th:text="#{wiki.review.reason}">Reason</label>
+                <select id="rejectReason" name="rejectReason" required>
+                    <option value="" th:text="#{build.select.choose}">Choose</option>
+                    <option th:each="r : ${rejectReasons}"
+                            th:value="${r}" th:text="#{${'wiki.reason.' + r}}"
+                            th:selected="${rejectForm.rejectReason() == r}">Reason</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="reviewNote" th:text="#{admin.requests.note}">Review note (optional)</label>
+                <input id="reviewNote" name="reviewNote" type="text" maxlength="500" th:value="${rejectForm.reviewNote()}">
+            </div>
+            <button type="submit" class="button button-secondary" th:text="#{wiki.review.reject}">Reject</button>
+        </form>
+    </section>
+    <p class="field-hint" th:if="${review.status() == 'PENDING' and !review.canDecide()}" th:text="#{wiki.review.own}">You cannot review your own edit.</p>
+    <p><a th:href="@{/wiki/queue}" th:text="#{wiki.review.back}">Back to the queue</a></p>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Compact game header of the wiki pages. Needs "game" (WikiGameHeader). -->
+<section class="game-header-compact" th:fragment="gameHeader">
+    <h1><a th:href="@{/games/{slug}(slug=${game.slug()})}" th:text="${game.name()}">Game</a></h1>
+</section>
+
+<!-- Same tab bar as the game page; the wiki tab is active on every page of this module. Needs "game". -->
+<nav class="tabs" th:fragment="tabs" th:attr="aria-label=#{game.tabs.label}">
+    <a class="tab" th:href="@{/games/{slug}(slug=${game.slug()})}" th:text="#{game.tab.overview}">Overview</a>
+    <a class="tab" th:if="${game.mmorpg()}" th:href="@{/games/{slug}/builds(slug=${game.slug()})}" th:text="#{game.tab.builds}">Builds</a>
+    <a class="tab tab-active" aria-current="page" th:href="@{/games/{slug}/wiki(slug=${game.slug()})}" th:text="#{game.tab.wiki}">Wiki</a>
+    <a class="tab" th:href="@{/games/{slug}/discussion(slug=${game.slug()})}" th:text="#{game.tab.discussion}">Discussion</a>
+    <a class="tab" th:href="@{/games/{slug}/similar(slug=${game.slug()})}" th:text="#{game.tab.similar}">Similar games</a>
+</nav>
+
+<p class="form-success" role="status" th:fragment="notice" th:if="${notice != null}" th:text="#{${notice}}">Saved.</p>
+
+<p class="license-note" th:fragment="licenseNote" th:text="#{wiki.license.note}">Content is available under CC BY-SA 4.0 unless otherwise noted.</p>
+
+<!-- Wiki preview. previewHtml is sanitized renderer output (th:utext is safe here). -->
+<div class="markdown-body markdown-preview wiki-content" th:fragment="preview">
+    <p th:if="${previewHtml.isEmpty()}" class="field-hint" th:text="#{build.preview.empty}">Nothing to preview.</p>
+    <th:block th:utext="${previewHtml}"></th:block>
+</div>
+
+<!-- Table of a line diff. Needs "result" (DiffResult). All texts are printed escaped (th:text). -->
+<th:block th:fragment="diffTable(result)">
+    <p th:if="${result.tooLarge()}" class="form-error" th:text="#{wiki.diff.toolarge}">Too large to compare.</p>
+    <p th:if="${result.identical()}" th:text="#{wiki.diff.identical}">No differences.</p>
+    <table class="diff-table" th:unless="${result.tooLarge() or result.identical()}">
+        <caption class="visually-hidden" th:text="#{wiki.diff.caption}">Differences</caption>
+        <thead>
+        <tr>
+            <th scope="col" class="diff-no" th:text="#{wiki.diff.line}">Line</th>
+            <th scope="col" th:text="#{wiki.diff.before}">Before</th>
+            <th scope="col" class="diff-no" th:text="#{wiki.diff.line}">Line</th>
+            <th scope="col" th:text="#{wiki.diff.after}">After</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="row : ${result.rows()}" th:class="${row.cssClass()}">
+            <td th:if="${row.type().name() == 'GAP'}" colspan="4" class="diff-gap" th:text="#{wiki.diff.gap(${row.skipped()})}">...</td>
+            <th:block th:unless="${row.type().name() == 'GAP'}">
+                <td class="diff-no" th:text="${row.leftNo()}">1</td>
+                <td class="diff-text" th:text="${row.leftText()}">before</td>
+                <td class="diff-no" th:text="${row.rightNo()}">1</td>
+                <td class="diff-text" th:text="${row.rightText()}">after</td>
+            </th:block>
+        </tr>
+        </tbody>
+    </table>
+</th:block>
+</body>
+</html>

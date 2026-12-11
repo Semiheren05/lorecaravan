@@ -16,6 +16,12 @@
             <noscript><a th:href="@{/u/{name}/builds(name=${profile.username()})}" th:text="#{profile.builds.link}">Show builds</a></noscript>
         </div>
     </section>
+    <section aria-labelledby="wiki-heading">
+        <h2 id="wiki-heading" th:text="#{profile.wiki.title}">Wiki</h2>
+        <div id="profile-wiki" th:attr="hx-get=@{/u/{name}/wiki(name=${profile.username()})}" hx-trigger="load" hx-swap="innerHTML">
+            <noscript><a th:href="@{/u/{name}/wiki(name=${profile.username()})}" th:text="#{profile.wiki.link}">Show wiki contributions</a></noscript>
+        </div>
+    </section>
 </main>
 <footer th:replace="~{layout :: footer}"></footer>
 </body>

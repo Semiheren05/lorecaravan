@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${category.categoryName() + ' - ' + game.name()})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{wiki/parts :: gameHeader}"></th:block>
+    <th:block th:replace="~{wiki/parts :: tabs}"></th:block>
+    <section class="tab-panel">
+        <h2 th:text="#{wiki.category.heading(${category.categoryName()})}">Category</h2>
+        <ul class="saved-list">
+            <li th:each="p : ${category.pages().items()}">
+                <a th:href="@{/games/{slug}/wiki/{page}(slug=${game.slug()},page=${p.slug()})}" th:text="${p.title()}">Page</a>
+            </li>
+        </ul>
+        <nav class="pagination" th:if="${category.pages().totalPages() > 1}" th:attr="aria-label=#{wiki.pagination}">
+            <a th:if="${category.pages().hasPrevious()}" rel="prev"
+               th:href="@{/games/{slug}/wiki/category/{cat}(slug=${game.slug()},cat=${category.categorySlug()},page=${category.pages().page() - 1})}"
+               th:text="#{games.page.prev}">Previous</a>
+            <span th:text="#{games.page.of(${category.pages().page() + 1}, ${category.pages().totalPages()})}">Page 1 of 1</span>
+            <a th:if="${category.pages().hasNext()}" rel="next"
+               th:href="@{/games/{slug}/wiki/category/{cat}(slug=${game.slug()},cat=${category.categorySlug()},page=${category.pages().page() + 1})}"
+               th:text="#{games.page.next}">Next</a>
+        </nav>
+        <p><a th:href="@{/games/{slug}/wiki(slug=${game.slug()})}" th:text="#{wiki.back}">Back to the wiki</a></p>
+        <th:block th:replace="~{wiki/parts :: licenseNote}"></th:block>
+    </section>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>

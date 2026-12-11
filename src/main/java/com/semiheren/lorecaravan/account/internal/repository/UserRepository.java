@@ -1,7 +1,10 @@
 package com.semiheren.lorecaravan.account.internal.repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -41,4 +44,18 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     @Query("select u from User u where lower(u.email) = lower(:email)")
     Optional<User> findByEmail(@Param("email") String email);
+
+    /** Ids of the users whose name or email contains the pattern (escape character '!'), by name. */
+    @Query("select u.id from User u where lower(u.username) like :pattern escape '!' "
+            + "or lower(u.email) like :pattern escape '!' order by lower(u.username), u.id")
+    List<Long> searchIds(@Param("pattern") String pattern, Pageable pageable);
+
+    @Query("select count(u) from User u where lower(u.username) like :pattern escape '!' "
+            + "or lower(u.email) like :pattern escape '!'")
+    long countSearch(@Param("pattern") String pattern);
+
+    /** Users with their roles in one query (no N+1 for the admin list). */
+    @EntityGraph(attributePaths = "roles")
+    @Query("select u from User u where u.id in :ids")
+    List<User> findWithRolesByIdIn(@Param("ids") Collection<Long> ids);
 }

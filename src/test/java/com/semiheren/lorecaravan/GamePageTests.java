@@ -175,7 +175,7 @@ class GamePageTests extends CatalogIntegrationTestBase {
         String name = uniqueName("Htmx");
         createPublishedGame(name);
 
-        MvcResult result = mockMvc.perform(get("/games/" + slug(name) + "/wiki").header("HX-Request", "true"))
+        MvcResult result = mockMvc.perform(get("/games/" + slug(name) + "/discussion").header("HX-Request", "true"))
                 .andExpect(status().isOk())
                 .andReturn();
 

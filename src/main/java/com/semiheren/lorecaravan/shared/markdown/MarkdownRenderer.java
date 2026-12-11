@@ -33,13 +33,28 @@ public class MarkdownRenderer {
             .allowUrlProtocols("http", "https", "mailto")
             .allowAttributes("href").onElements("a")
             .allowAttributes("rel").matching(java.util.regex.Pattern.compile("nofollow noopener ugc")).onElements("a")
+            .allowAttributes("class").matching(java.util.regex.Pattern.compile("wiki-missing")).onElements("a")
             .allowElements(MarkdownRenderer::forceLinkRel, "a")
             .toFactory();
 
-    /** Every link gets exactly this rel value (any rel from the input is replaced). */
+    /** Site-relative link to the "create page" form of a wiki: such links are styled as missing pages. */
+    private static final java.util.regex.Pattern WIKI_MISSING_HREF =
+            java.util.regex.Pattern.compile("^/games/[a-z0-9-]+/wiki/new\\?title=.*$");
+
+    /**
+     * Every link gets exactly this rel value (any rel from the input is replaced). Links to the wiki "create page"
+     * form get the class {@code wiki-missing}; no other class can get through (the policy allows only that value).
+     */
     private static String forceLinkRel(String elementName, List<String> attrs) {
+        String href = null;
         for (int i = 0; i < attrs.size(); i += 2) {
-            if ("rel".equalsIgnoreCase(attrs.get(i))) {
+            if ("href".equalsIgnoreCase(attrs.get(i))) {
+                href = attrs.get(i + 1);
+            }
+        }
+        for (int i = 0; i < attrs.size(); i += 2) {
+            String name = attrs.get(i);
+            if ("rel".equalsIgnoreCase(name) || "class".equalsIgnoreCase(name)) {
                 attrs.remove(i + 1);
                 attrs.remove(i);
                 i -= 2;
@@ -47,6 +62,10 @@ public class MarkdownRenderer {
         }
         attrs.add("rel");
         attrs.add("nofollow noopener ugc");
+        if (href != null && WIKI_MISSING_HREF.matcher(href).matches()) {
+            attrs.add("class");
+            attrs.add("wiki-missing");
+        }
         return elementName;
     }
 

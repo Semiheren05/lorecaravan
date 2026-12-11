@@ -149,3 +149,16 @@ a.button { display: inline-block; text-decoration: none; }
 .flash:empty { display: none; }
 .flash-error { margin: 0.5rem 0; padding: 0.75rem; border-radius: 4px; background: #fde8ea; color: #7a0014; }
 .saved-unavailable { color: #5b6068; font-style: italic; }
+
+/* Wiki */
+.wiki-title { margin-bottom: 0.25rem; }
+.wiki-content a.wiki-missing { color: #b00020; }
+.license-note { color: var(--muted); font-size: 0.9rem; margin-top: 1.5rem; }
+.diff-table { border-collapse: collapse; width: 100%; margin: 1rem 0; table-layout: fixed; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9rem; }
+.diff-table th, .diff-table td { border: 1px solid #c9ccd1; padding: 0.15rem 0.4rem; vertical-align: top; text-align: left; }
+.diff-table .diff-no { width: 3rem; color: var(--muted); text-align: right; }
+.diff-table .diff-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.diff-table .diff-gap { text-align: center; color: var(--muted); font-style: italic; background: var(--surface); }
+.diff-add .diff-text { background: #e6f4ea; }
+.diff-del .diff-text { background: #fde8ea; }
+.diff-change .diff-text { background: #fff4d6; }

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(title=${#messages.msg('wiki.revision.title', revision.pageTitle(), revision.id())})}"></head>
+<body>
+<header th:replace="~{layout :: header}"></header>
+<main id="main" class="container">
+    <th:block th:replace="~{wiki/parts :: gameHeader}"></th:block>
+    <th:block th:replace="~{wiki/parts :: tabs}"></th:block>
+    <article class="tab-panel wiki-page" th:with="pageUrl=@{/games/{slug}/wiki/{page}(slug=${game.slug()},page=${revision.pageSlug()})}">
+        <p class="form-error" role="status" th:unless="${revision.current()}"
+           th:text="#{wiki.revision.old(${revision.id()}, ${#temporals.format(revision.createdAt(), 'yyyy-MM-dd HH:mm', 'UTC')})}">This is an old revision.</p>
+        <p class="form-error" role="status" th:if="${revision.status() != 'APPROVED'}"
+           th:text="#{${'wiki.revision.status.' + revision.status()}}">Not approved.</p>
+        <h2 class="wiki-title" th:text="${revision.title()}">Title</h2>
+        <div class="markdown-body wiki-content" th:utext="${revision.html()}"></div>
+        <section th:if="${!revision.categories().isEmpty()}" aria-labelledby="rev-categories">
+            <h3 id="rev-categories" th:text="#{wiki.categories}">Categories</h3>
+            <ul class="tag-list">
+                <li th:each="c : ${revision.categories()}">
+                    <a th:href="@{/games/{slug}/wiki/category/{cat}(slug=${game.slug()},cat=${c.slug()})}" th:text="${c.name()}">Category</a>
+                </li>
+            </ul>
+        </section>
+        <p class="content-meta" th:text="#{wiki.revision.meta(${revision.author() != null ? revision.author() : '-'}, ${revision.summary() != null ? revision.summary() : '-'})}">meta</p>
+        <div class="content-actions" th:if="${revision.canRevert()}">
+            <form method="post" th:action="${pageUrl + '/revert/' + revision.id()}">
+                <button type="submit" class="button button-secondary" th:text="#{wiki.history.revert}">Revert</button>
+            </form>
+        </div>
+        <p>
+            <a th:href="${pageUrl}" th:text="#{wiki.history.back}">Back to the page</a> ·
+            <a th:href="${pageUrl + '/history'}" th:text="#{wiki.nav.history}">History</a>
+        </p>
+        <th:block th:replace="~{wiki/parts :: licenseNote}"></th:block>
+    </article>
+</main>
+<footer th:replace="~{layout :: footer}"></footer>
+</body>
+</html>
